@@ -1547,12 +1547,33 @@ button {
   }
 
   .modal-header {
-    flex: 0 0 auto;
-    padding: 10px 12px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 20;
+    height: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
   }
 
   .modal-header-title {
-    font-size: 0.76rem;
+    display: none;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.32);
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    pointer-events: auto;
   }
 
   .modal-content {
@@ -1564,7 +1585,7 @@ button {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 12px;
+    padding: 0 12px 12px;
   }
 
   .modal-content > div:first-child {
