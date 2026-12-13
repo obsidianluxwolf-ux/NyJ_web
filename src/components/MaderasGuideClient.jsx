@@ -61,10 +61,12 @@ export default function MaderasGuideClient({
       : initialMuebles;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const touchStartXRef = useRef(null);
+  const touchStartRef = useRef(null);
+  const didSwipeRef = useRef(false);
 
   const total = maderas.length;
-  const safeIndex = total > 0 ? activeIndex % total : 0;
+  const safeIndex =
+    total > 0 ? Math.max(0, Math.min(activeIndex, total - 1)) : 0;
   const activeWoodName = maderas[safeIndex]?.nombre || 'Cedro';
 
   const sampleByWood = useMemo(() => {
@@ -82,22 +84,61 @@ export default function MaderasGuideClient({
     return map;
   }, [maderas, sourceMuebles]);
 
+  const handleSelectTab = (idx) => {
+    touchStartRef.current = null;
+    didSwipeRef.current = false;
+    setActiveIndex(idx);
+  };
+
   const handleTouchStart = (event) => {
-    if (total <= 1) return;
-    touchStartXRef.current = event.touches[0].clientX;
+    didSwipeRef.current = false;
+    if (total <= 1 || event.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchCancel = () => {
+    touchStartRef.current = null;
+    didSwipeRef.current = false;
   };
 
   const handleTouchEnd = (event) => {
-    if (total <= 1 || touchStartXRef.current === null) return;
-    const deltaX = event.changedTouches[0].clientX - touchStartXRef.current;
-    touchStartXRef.current = null;
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
 
-    if (Math.abs(deltaX) > 38) {
+    if (
+      didSwipeRef.current ||
+      start === null ||
+      total <= 1 ||
+      event.changedTouches.length === 0
+    ) {
+      return;
+    }
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+
+    if (
+      Math.abs(deltaX) > 45 &&
+      Math.abs(deltaX) > Math.abs(deltaY) * 1.2
+    ) {
+      didSwipeRef.current = true;
       if (deltaX < 0) {
-        setActiveIndex((prev) => (prev + 1) % total);
+        setActiveIndex((prev) => Math.min(prev + 1, total - 1));
       } else {
-        setActiveIndex((prev) => (prev - 1 + total) % total);
+        setActiveIndex((prev) => Math.max(prev - 1, 0));
       }
+    }
+  };
+
+  const handleSampleClick = (event) => {
+    if (didSwipeRef.current) {
+      event.preventDefault();
+      didSwipeRef.current = false;
     }
   };
 
@@ -170,7 +211,7 @@ export default function MaderasGuideClient({
                     aria-selected={isSelected}
                     aria-controls={`guide-wood-panel-${idx}`}
                     className={`maderas-tab-btn ${isSelected ? 'is-active' : ''}`}
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => handleSelectTab(idx)}
                   >
                     <span
                       className={`maderas-tab-dot ${item.swatchClass}`}
@@ -186,13 +227,13 @@ export default function MaderasGuideClient({
               className="maderas-guide-stage"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchCancel}
             >
               {maderas.map((item, idx) => {
                 const isActive = idx === safeIndex;
-                const isPrev = idx === (safeIndex - 1 + total) % total;
                 const stateClass = isActive
                   ? 'is-active'
-                  : isPrev
+                  : idx < safeIndex
                     ? 'is-prev'
                     : 'is-next';
                 const sampleMueble = sampleByWood[item.nombre];
@@ -216,6 +257,7 @@ export default function MaderasGuideClient({
                           String(sampleMueble.id)
                         )}`}
                         className="maderas-sample-visual"
+                        onClick={handleSampleClick}
                         tabIndex={isActive ? 0 : -1}
                       >
                         <img
@@ -416,7 +458,7 @@ export default function MaderasGuideClient({
                         className={`comparator-col ${
                           isHighlighted ? 'is-highlighted' : ''
                         }`}
-                        onClick={() => setActiveIndex(idx)}
+                        onClick={() => handleSelectTab(idx)}
                       >
                         <span className="comparator-wood-head">
                           <span

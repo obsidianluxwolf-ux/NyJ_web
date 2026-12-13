@@ -10,11 +10,13 @@ export default function HomeMaderasShowcase({ maderas = [] }) {
   const [isMobile, setIsMobile] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
-  const touchStartXRef = useRef(null);
+  const touchStartRef = useRef(null);
+  const didSwipeRef = useRef(false);
   const resumeTimerRef = useRef(null);
 
   const total = maderas.length;
-  const safeIndex = total > 0 ? activeIndex % total : 0;
+  const safeIndex =
+    total > 0 ? Math.max(0, Math.min(activeIndex, total - 1)) : 0;
 
   const clearResumeTimer = useCallback(() => {
     if (resumeTimerRef.current) {
@@ -64,6 +66,8 @@ export default function HomeMaderasShowcase({ maderas = [] }) {
   }, [isAutoPlaying, safeIndex, total]);
 
   const handleSelectTab = (index) => {
+    touchStartRef.current = null;
+    didSwipeRef.current = false;
     setActiveIndex(index);
     setIsPaused(true);
     scheduleResume();
@@ -80,20 +84,44 @@ export default function HomeMaderasShowcase({ maderas = [] }) {
 
   const handleTouchStart = (event) => {
     handleInteractionStart();
-    if (total <= 1) return;
-    touchStartXRef.current = event.touches[0].clientX;
+    didSwipeRef.current = false;
+    if (total <= 1 || event.touches.length !== 1) {
+      touchStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchCancel = () => {
+    touchStartRef.current = null;
+    didSwipeRef.current = false;
+    handleInteractionEnd();
   };
 
   const handleTouchEnd = (event) => {
-    if (total > 1 && touchStartXRef.current !== null) {
-      const deltaX = event.changedTouches[0].clientX - touchStartXRef.current;
-      touchStartXRef.current = null;
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
 
-      if (Math.abs(deltaX) > 36) {
+    if (
+      !didSwipeRef.current &&
+      start !== null &&
+      total > 1 &&
+      event.changedTouches.length > 0
+    ) {
+      const touch = event.changedTouches[0];
+      const deltaX = touch.clientX - start.x;
+      const deltaY = touch.clientY - start.y;
+
+      if (
+        Math.abs(deltaX) > 45 &&
+        Math.abs(deltaX) > Math.abs(deltaY) * 1.2
+      ) {
+        didSwipeRef.current = true;
         if (deltaX < 0) {
-          setActiveIndex((prev) => (prev + 1) % total);
+          setActiveIndex((prev) => Math.min(prev + 1, total - 1));
         } else {
-          setActiveIndex((prev) => (prev - 1 + total) % total);
+          setActiveIndex((prev) => Math.max(prev - 1, 0));
         }
       }
     }
@@ -120,14 +148,7 @@ export default function HomeMaderasShowcase({ maderas = [] }) {
         ))}
       </div>
 
-      <div
-        className="maderas-mobile-carousel"
-        onPointerDown={handleInteractionStart}
-        onPointerUp={handleInteractionEnd}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleInteractionEnd}
-      >
+      <div className="maderas-mobile-carousel">
         <div
           className="maderas-tabs-bar"
           role="tablist"
@@ -158,13 +179,19 @@ export default function HomeMaderasShowcase({ maderas = [] }) {
           })}
         </div>
 
-        <div className="maderas-stage">
+        <div
+          className="maderas-stage"
+          onPointerDown={handleInteractionStart}
+          onPointerUp={handleInteractionEnd}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchCancel}
+        >
           {maderas.map((item, idx) => {
             const isActive = idx === safeIndex;
-            const isPrev = idx === (safeIndex - 1 + total) % total;
             const stateClass = isActive
               ? 'is-active'
-              : isPrev
+              : idx < safeIndex
                 ? 'is-prev'
                 : 'is-next';
 

@@ -4164,6 +4164,7 @@ button {
     position: relative;
     overflow: hidden;
     border-radius: 16px;
+    touch-action: pan-y;
   }
 
   .maderas-slide-card {
@@ -4442,6 +4443,7 @@ button {
     position: relative;
     overflow: hidden;
     border-radius: 16px;
+    touch-action: pan-y;
   }
 
   .maderas-guide-card {
