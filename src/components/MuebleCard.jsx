@@ -257,13 +257,12 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
         >
           {mueble.nombre}
         </h3>
-        <span className="mueble-mobile-hint">Ver detalles ›</span>
         <p className="mueble-desc">{mueble.descripcion_corta}</p>
 
         <div className="mueble-actions">
           <button
             type="button"
-            className="btn btn-outline mueble-details-btn hidden sm:inline-flex"
+            className="btn btn-outline mueble-details-btn"
             onClick={() => onVerDetalle(mueble, safeIndex)}
           >
             <span className="mueble-action-label-full">Ver detalle</span>
