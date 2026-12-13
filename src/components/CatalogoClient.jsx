@@ -27,6 +27,7 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
   const [maderaActiva, setMaderaActiva] = useState('Todas');
   const [busqueda, setBusqueda] = useState('');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [modalState, setModalState] = useState(null);
 
   const resultados = useMemo(() => {
@@ -48,6 +49,7 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
     categoriaActiva !== 'Todas' ||
     maderaActiva !== 'Todas' ||
     busqueda.trim() !== '';
+  const activeMobileFilterCount = maderaActiva !== 'Todas' ? 1 : 0;
 
   const handleResetFilters = () => {
     setCategoriaActiva('Todas');
@@ -59,7 +61,7 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
     <section id="catalogo" className="section">
       <div className="container">
         <div className="catalogo-controls">
-          <div>
+          <div className="catalogo-category-group">
             <span className="filter-group-label">Categoría</span>
             <div
               className="category-tabs"
@@ -84,7 +86,12 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
           </div>
 
           <div className="filters-row-bottom">
-            <div>
+            <div
+              id="catalogo-wood-filter"
+              className={`catalogo-wood-group ${
+                mobileFiltersOpen ? 'is-mobile-open' : ''
+              }`}
+            >
               <span className="filter-group-label">Tipo de madera</span>
               <div
                 className="wood-pills"
@@ -111,40 +118,76 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
               <label htmlFor="catalogo-search" className="filter-group-label">
                 Buscar mueble, color o detalle
               </label>
-              <div className="search-input-wrap">
-                <svg
-                  className="search-icon"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  id="catalogo-search"
-                  type="search"
-                  className="search-input"
-                  placeholder='Ej. "cama", "cedro", "nogal"...'
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                />
-                {busqueda && (
-                  <button
-                    type="button"
-                    className="search-clear"
-                    onClick={() => setBusqueda('')}
-                    aria-label="Limpiar búsqueda"
+              <div className="catalogo-search-row">
+                <div className="search-input-wrap">
+                  <svg
+                    className="search-icon"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
                   >
-                    ✕
-                  </button>
-                )}
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    id="catalogo-search"
+                    type="search"
+                    className="search-input"
+                    placeholder='Ej. "cama", "cedro", "nogal"...'
+                    value={busqueda}
+                    onChange={(e) => setBusqueda(e.target.value)}
+                  />
+                  {busqueda && (
+                    <button
+                      type="button"
+                      className="search-clear"
+                      onClick={() => setBusqueda('')}
+                      aria-label="Limpiar búsqueda"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className={`catalogo-filters-toggle ${
+                    mobileFiltersOpen || activeMobileFilterCount > 0
+                      ? 'is-active'
+                      : ''
+                  }`}
+                  aria-expanded={mobileFiltersOpen}
+                  aria-controls="catalogo-wood-filter"
+                  onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="4" y1="6" x2="20" y2="6" />
+                    <line x1="7" y1="12" x2="17" y2="12" />
+                    <line x1="10" y1="18" x2="14" y2="18" />
+                  </svg>
+                  <span>Filtros</span>
+                  {activeMobileFilterCount > 0 && (
+                    <span className="catalogo-filters-badge">
+                      {activeMobileFilterCount}
+                    </span>
+                  )}
+                </button>
               </div>
             </div>
           </div>

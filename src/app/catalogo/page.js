@@ -15,7 +15,7 @@ export default async function CatalogoPage() {
 
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero catalogo-page-hero">
         <div className="container">
           <span className="section-eyebrow">Trabajos del taller</span>
           <h1 className="page-hero-title">

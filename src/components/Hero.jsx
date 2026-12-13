@@ -58,20 +58,29 @@ export default function Hero() {
   return (
     <section className="hero">
       <div className="container hero-grid">
-        <div>
+        <div className="hero-copy">
           <h1 className="hero-title">
             Muebles de madera maciza hechos a medida en cedro, tornillo y muena
           </h1>
 
           <p className="hero-subtitle">
-            En <strong>Carpintería NyJ</strong> diseñamos y fabricamos
-            mobiliario duradero para hogar y oficina en Tingo María, Huánuco,
-            con madera seca y curada, ensambles sólidos y acabados profesionales.
+            <span className="hero-desktop-inline">
+              En <strong>Carpintería NyJ</strong> diseñamos y fabricamos{' '}
+            </span>
+            <span className="hero-mobile-inline">Fabricamos </span>
+            mobiliario duradero para hogar y oficina en Tingo María
+            <span className="hero-desktop-inline">, Huánuco</span>, con madera
+            seca y curada
+            <span className="hero-desktop-inline">
+              , ensambles sólidos y acabados profesionales
+            </span>
+            .
           </p>
 
           <div className="hero-actions">
             <Link href="/catalogo" className="btn btn-primary">
-              Ver catálogo de muebles
+              Ver catálogo
+              <span className="hero-desktop-inline"> de muebles</span>
             </Link>
             <a
               href={whatsappUrl}

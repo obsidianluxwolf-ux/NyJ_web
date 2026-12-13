@@ -401,6 +401,30 @@ button {
   }
 }
 
+@media (max-width: 639px) {
+  :root {
+    --navbar-height: 56px;
+  }
+
+  .navbar-inner {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .navbar-brand {
+    gap: 10px;
+  }
+
+  .navbar-logo {
+    height: 46px;
+  }
+
+  .navbar-brand-divider,
+  .navbar-brand-sub {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    B. Hero / Portada
    ========================================================================== */
@@ -681,6 +705,98 @@ button {
   }
 }
 
+.hero-mobile-inline {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .hero {
+    padding: 18px 0 24px;
+  }
+
+  .hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .hero-copy {
+    display: contents;
+  }
+
+  .hero-desktop-inline {
+    display: none;
+  }
+
+  .hero-mobile-inline {
+    display: inline;
+  }
+
+  .hero-title {
+    order: 1;
+    font-size: 1.48rem;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero-subtitle {
+    order: 2;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .hero-visual {
+    order: 3;
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  .hero-showcase-stage {
+    height: 168px;
+  }
+
+  .hero-showcase-footer {
+    padding: 7px 12px;
+    gap: 10px;
+  }
+
+  .hero-showcase-meta {
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+
+  .hero-showcase-title {
+    font-size: 0.88rem;
+    line-height: 1.25;
+  }
+
+  .hero-actions {
+    order: 4;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+
+  .hero-trust {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    C. Catálogo Interactivo y Filtros
    ========================================================================== */
@@ -879,6 +995,159 @@ button {
 
 .catalogo-reset-btn:hover {
   background-color: var(--brand-walnut-soft);
+}
+
+.catalogo-filters-toggle {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  #catalogo.section {
+    padding-top: 14px;
+  }
+
+  .catalogo-controls {
+    padding: 12px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .filters-row-bottom {
+    display: contents;
+  }
+
+  .search-box {
+    order: 1;
+  }
+
+  .search-box .filter-group-label,
+  .catalogo-category-group .filter-group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .catalogo-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .catalogo-search-row .search-input-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .catalogo-search-row .search-icon {
+    left: 12px;
+  }
+
+  .catalogo-search-row .search-input {
+    padding: 10px 34px 10px 36px;
+    font-size: 0.9rem;
+  }
+
+  .catalogo-filters-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-warm);
+    background-color: var(--bg-ivory);
+    color: var(--text-primary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .catalogo-filters-toggle.is-active {
+    border-color: var(--brand-walnut);
+    background-color: var(--brand-walnut-soft);
+    color: var(--brand-walnut);
+  }
+
+  .catalogo-filters-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--brand-walnut);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .catalogo-wood-group {
+    display: none;
+    order: 2;
+    min-width: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-warm);
+  }
+
+  .catalogo-wood-group.is-mobile-open {
+    display: block;
+  }
+
+  .catalogo-wood-group .filter-group-label {
+    font-size: 0.72rem;
+    margin-bottom: 6px;
+  }
+
+  .catalogo-wood-group .wood-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .catalogo-wood-group .wood-pill {
+    min-height: 38px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .catalogo-category-group {
+    order: 3;
+    min-width: 0;
+  }
+
+  .category-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .category-tab {
+    min-height: 38px;
+    padding: 6px 13px;
+    font-size: 0.85rem;
+  }
+
+  .catalogo-meta {
+    margin-bottom: 12px;
+    font-size: 0.86rem;
+  }
 }
 
 /* Grilla de Muebles: 1 col móvil, 2 col tablet, 3 col escritorio */
@@ -1119,14 +1388,31 @@ button {
   }
 }
 
-/* Tarjetas compactas en teléfonos; la apariencia desde 640px permanece intacta. */
+/* Listado compacto tipo e-commerce en teléfonos (< 640px). Desde 640px se conserva la tarjeta vertical. */
+.mueble-mobile-specs {
+  display: none;
+}
+
 @media (max-width: 639px) {
   .muebles-grid {
     gap: 12px;
   }
 
+  .mueble-card {
+    flex-direction: row;
+    align-items: center;
+    height: auto;
+    min-height: 0;
+  }
+
   .mueble-media {
-    aspect-ratio: 16 / 10;
+    flex: 0 0 116px;
+    width: 116px;
+    height: 116px;
+    align-self: center;
+    aspect-ratio: auto;
+    min-height: 0;
+    cursor: pointer;
   }
 
   .mueble-img {
@@ -1148,77 +1434,9 @@ button {
     right: 8px;
   }
 
-  .mueble-body {
-    padding: 16px;
-    gap: 8px;
-  }
-
-  .mueble-specs {
-    gap: 6px;
-  }
-
-  .wood-tag,
-  .color-tag {
-    padding: 3px 8px;
-    font-size: 0.73rem;
-  }
-
-  .mueble-title,
-  .mueble-desc {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-  }
-
-  .mueble-title {
-    font-size: 1rem;
-    line-height: 1.25;
-    -webkit-line-clamp: 2;
-  }
-
-  .mueble-desc {
-    font-size: 0.84rem;
-    line-height: 1.45;
-    -webkit-line-clamp: 2;
-  }
-
-  .mueble-actions {
-    gap: 6px;
-    margin-top: 2px;
-  }
-
-  .mueble-actions .btn {
-    min-height: 40px;
-    padding: 8px 12px;
-    font-size: 0.82rem;
-  }
-}
-
-/* Listado tipo e-commerce en teléfonos. Desde 640px se conserva la tarjeta vertical. */
-.mueble-mobile-specs {
-  display: none;
-}
-
-@media (max-width: 639px) {
-  .mueble-card {
-    flex-direction: row;
-    align-items: center;
-    height: auto;
-    min-height: 0;
-  }
-
-  .mueble-media {
-    flex: 0 0 116px;
-    width: 116px;
-    height: 116px;
-    align-self: center;
-    aspect-ratio: auto;
-    min-height: 0;
-    cursor: pointer;
-  }
-
-  .mueble-img {
-    object-position: center;
+  .mueble-media .carousel-nav-btn,
+  .mueble-media .carousel-dots {
+    display: none;
   }
 
   .mueble-desktop-specs {
@@ -1246,6 +1464,7 @@ button {
   }
 
   .mueble-title-trigger {
+    display: block;
     order: 1;
     width: 100%;
     overflow: hidden;
@@ -1253,10 +1472,6 @@ button {
     line-height: 1.1;
     text-overflow: ellipsis;
     white-space: nowrap;
-    display: block;
-  }
-
-  .mueble-title-trigger {
     cursor: pointer;
   }
 
@@ -1311,21 +1526,6 @@ button {
 
   .carousel-nav-next {
     right: 6px;
-  }
-
-  .carousel-dots {
-    bottom: 6px;
-    gap: 5px;
-    padding: 4px 7px;
-  }
-
-  .carousel-dot {
-    width: 7px;
-    height: 7px;
-  }
-
-  .carousel-dot.is-active {
-    width: 16px;
   }
 }
 
@@ -2023,6 +2223,23 @@ button {
   max-width: 700px;
 }
 
+@media (max-width: 639px) {
+  .catalogo-page-hero {
+    padding: 16px 0;
+  }
+
+  .catalogo-page-hero .section-eyebrow,
+  .catalogo-page-hero .page-hero-subtitle {
+    display: none;
+  }
+
+  .catalogo-page-hero .page-hero-title {
+    font-size: 1.42rem;
+    line-height: 1.22;
+    margin-bottom: 0;
+  }
+}
+
 .section-header-row {
   display: flex;
   flex-direction: column;
@@ -2053,6 +2270,12 @@ button {
   margin-top: 30px;
   display: flex;
   justify-content: center;
+}
+
+@media (max-width: 639px) {
+  .featured-header-cta {
+    display: none;
+  }
 }
 
 /* ==========================================================================

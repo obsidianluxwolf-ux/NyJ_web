@@ -30,7 +30,10 @@ export default function FeaturedMuebles({ muebles: fallbackMuebles }) {
               ensambles y un acabado fácil de mantener.
             </p>
           </div>
-          <Link href="/catalogo" className="btn btn-primary section-header-cta">
+          <Link
+            href="/catalogo"
+            className="btn btn-primary section-header-cta featured-header-cta"
+          >
             Ver todo el catálogo
           </Link>
         </div>
