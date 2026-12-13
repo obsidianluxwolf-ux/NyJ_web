@@ -21,6 +21,7 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [siteOrigin, setSiteOrigin] = useState('');
   const touchStartXRef = useRef(null);
   const mediaRef = useRef(null);
 
@@ -29,8 +30,14 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
   const hasMultiplePhotos = fotos.length > 1;
 
   useEffect(() => {
+    setSiteOrigin(window.location.origin);
     const mediaQuery = window.matchMedia('(max-width: 639px)');
-    const handleViewportChange = () => setIsMobile(mediaQuery.matches);
+    const handleViewportChange = () => {
+      setIsMobile(mediaQuery.matches);
+      if (mediaQuery.matches) {
+        touchStartXRef.current = null;
+      }
+    };
     handleViewportChange();
     mediaQuery.addEventListener?.('change', handleViewportChange);
 
@@ -103,12 +110,15 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
   };
 
   const handleTouchStart = (event) => {
-    if (!hasMultiplePhotos) return;
+    if (isMobile || !hasMultiplePhotos) return;
     touchStartXRef.current = event.touches[0].clientX;
   };
 
   const handleTouchEnd = (event) => {
-    if (!hasMultiplePhotos || touchStartXRef.current === null) return;
+    if (isMobile || !hasMultiplePhotos || touchStartXRef.current === null) {
+      touchStartXRef.current = null;
+      return;
+    }
     const deltaX = event.changedTouches[0].clientX - touchStartXRef.current;
     touchStartXRef.current = null;
 
@@ -128,7 +138,8 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
       madera: mueble.madera,
       color: mueble.color,
     },
-    config
+    config,
+    siteOrigin
   );
 
   return (
@@ -145,9 +156,11 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
         role="region"
         aria-roledescription="carrusel"
         aria-label={
-          hasMultiplePhotos
-            ? `Galería de ${mueble.nombre}, foto ${safeIndex + 1} de ${fotos.length}. Usa las flechas izquierda y derecha para cambiar de foto.`
-            : `Foto de ${mueble.nombre}`
+          isMobile
+            ? `Ver detalle y fotos de ${mueble.nombre}`
+            : hasMultiplePhotos
+              ? `Galería de ${mueble.nombre}, foto ${safeIndex + 1} de ${fotos.length}. Usa las flechas izquierda y derecha para cambiar de foto.`
+              : `Foto de ${mueble.nombre}`
         }
         onKeyDown={handleGalleryKeyDown}
         onTouchStart={handleTouchStart}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CATEGORIAS, MADERAS } from '@/data/mockMuebles';
 import { useStore } from '@/context/StoreContext';
 import MuebleCard from './MuebleCard';
@@ -28,7 +28,19 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
   const [maderaActiva, setMaderaActiva] = useState('Todas');
   const [busqueda, setBusqueda] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [modalState, setModalState] = useState(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 639px)');
+    const handleViewportChange = () => setIsMobile(mediaQuery.matches);
+    handleViewportChange();
+    mediaQuery.addEventListener?.('change', handleViewportChange);
+
+    return () => {
+      mediaQuery.removeEventListener?.('change', handleViewportChange);
+    };
+  }, []);
 
   const resultados = useMemo(() => {
     const queryNorm = normalizeText(busqueda.trim());
@@ -138,8 +150,12 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
                   <input
                     id="catalogo-search"
                     type="search"
-                    className="search-input"
-                    placeholder='Ej. "cama", "cedro", "nogal"...'
+                    className={`search-input ${busqueda ? 'has-value' : ''}`}
+                    placeholder={
+                      isMobile
+                        ? 'Buscar cama, cedro...'
+                        : 'Ej. "cama", "cedro", "nogal"...'
+                    }
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
                   />
@@ -194,10 +210,24 @@ export default function CatalogoClient({ muebles: fallbackMuebles }) {
         </div>
 
         <div className="catalogo-meta">
-          <p className="catalogo-count" aria-live="polite">
-            Mostrando {resultados.length}{' '}
-            {resultados.length === 1 ? 'trabajo' : 'trabajos'}
-          </p>
+          <div className="catalogo-meta-summary">
+            <p className="catalogo-count" aria-live="polite">
+              Mostrando {resultados.length}{' '}
+              {resultados.length === 1 ? 'trabajo' : 'trabajos'}
+            </p>
+
+            {maderaActiva !== 'Todas' && (
+              <button
+                type="button"
+                className="catalogo-active-wood-chip"
+                onClick={() => setMaderaActiva('Todas')}
+                aria-label={`Quitar filtro de madera ${maderaActiva}`}
+              >
+                <span>Madera: {maderaActiva}</span>
+                <span aria-hidden="true">✕</span>
+              </button>
+            )}
+          </div>
 
           {hasActiveFilters && (
             <button

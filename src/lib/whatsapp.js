@@ -51,14 +51,30 @@ export function resolveWorkshopConfig(customConfig) {
 export const WORKSHOP_INFO = resolveWorkshopConfig(DEFAULT_WORKSHOP_CONFIG);
 export const WHATSAPP_NUMBER = WORKSHOP_INFO.whatsappNumber;
 
-export function getSiteUrl() {
+function isLocalOrigin(url) {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
+    String(url || '').trim()
+  );
+}
+
+export function getSiteUrl(overrideOrigin) {
+  const cleanOverride = String(overrideOrigin || '')
+    .trim()
+    .replace(/\/+$/, '');
   const configuredUrl = String(process.env.NEXT_PUBLIC_SITE_URL || '')
     .trim()
     .replace(/\/+$/, '');
-  if (configuredUrl) return configuredUrl;
 
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
+  if (configuredUrl && !isLocalOrigin(configuredUrl)) {
+    return configuredUrl;
+  }
+
+  if (cleanOverride) {
+    return cleanOverride;
+  }
+
+  if (configuredUrl) {
+    return configuredUrl;
   }
 
   return 'http://localhost:3000';
@@ -75,10 +91,15 @@ export function buildGeneralWhatsAppUrl(message, config) {
   )}`;
 }
 
-export function buildMuebleWhatsAppUrl({ id, nombre, madera, color }, config) {
+export function buildMuebleWhatsAppUrl(
+  { id, nombre, madera, color },
+  config,
+  siteOrigin
+) {
   const resolved = resolveWorkshopConfig(config);
+  const baseUrl = getSiteUrl(siteOrigin);
   const detailUrl = id
-    ? `${getSiteUrl()}/mueble/${encodeURIComponent(String(id))}`
+    ? `${baseUrl}/mueble/${encodeURIComponent(String(id))}`
     : '';
   const detailLine = detailUrl ? `\n• Ver ficha y fotos: ${detailUrl}` : '';
   const message = `Hola ${resolved.businessName}, deseo cotizar este trabajo a medida:\n• Modelo: ${nombre}\n• Madera: ${madera}\n• Color: ${color}\n¿Podrían brindarme asesoría y presupuesto?${detailLine}`;

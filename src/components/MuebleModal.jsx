@@ -34,8 +34,9 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
     }
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' || event.key === 'Esc') {
         event.preventDefault();
+        event.stopPropagation();
         onClose();
         return;
       }
@@ -127,6 +128,11 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
     }
   };
 
+  const clientOrigin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : '';
+
   const whatsappUrl = buildMuebleWhatsAppUrl(
     {
       id: mueble.id,
@@ -134,7 +140,8 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
       madera: mueble.madera,
       color: mueble.color,
     },
-    config
+    config,
+    clientOrigin
   );
 
   return (
@@ -300,7 +307,7 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
               </a>
               <button
                 type="button"
-                className="btn btn-soft modal-back-btn hidden sm:inline-flex"
+                className="btn btn-soft modal-back-btn"
                 onClick={onClose}
               >
                 Volver al catálogo

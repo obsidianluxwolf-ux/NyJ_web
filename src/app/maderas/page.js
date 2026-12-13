@@ -127,6 +127,10 @@ export default async function MaderasPage() {
             </h2>
           </div>
 
+          <p className="comparison-scroll-hint" aria-hidden="true">
+            ↔ Desliza horizontalmente para comparar las 3 maderas
+          </p>
+
           <div className="comparison-table-wrap">
             <table className="comparison-table">
               <thead>

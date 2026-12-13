@@ -1,17 +1,35 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getPublicMuebleById, getPublicStore } from '@/lib/serverStore';
 import { buildMuebleWhatsAppUrl, getSiteUrl } from '@/lib/whatsapp';
 
 export const dynamic = 'force-dynamic';
 
-function absoluteImageUrl(photoUrl) {
+async function getRequestOrigin() {
+  try {
+    const headerList = await headers();
+    const host =
+      headerList.get('x-forwarded-host') || headerList.get('host') || '';
+    if (!host) return '';
+    const proto =
+      headerList.get('x-forwarded-proto') ||
+      (host.startsWith('localhost') || host.startsWith('127.0.0.1')
+        ? 'http'
+        : 'https');
+    return `${proto}://${host}`;
+  } catch {
+    return '';
+  }
+}
+
+function absoluteImageUrl(photoUrl, siteOrigin) {
   const value = String(photoUrl || '').trim();
   if (!value) return '';
 
   let imageUrl;
   try {
-    imageUrl = new URL(value, `${getSiteUrl()}/`);
+    imageUrl = new URL(value, `${getSiteUrl(siteOrigin)}/`);
   } catch {
     return value;
   }
@@ -40,12 +58,15 @@ async function getPageData(params) {
 }
 
 export async function generateMetadata({ params }) {
-  const { mueble, config } = await getPageData(params);
+  const [{ mueble, config }, requestOrigin] = await Promise.all([
+    getPageData(params),
+    getRequestOrigin(),
+  ]);
   if (!mueble) return { title: 'Mueble no encontrado' };
 
   const title = `${mueble.nombre} | ${config.businessName}`;
   const description = `${mueble.descripcion_corta} · Madera: ${mueble.madera} · Color: ${mueble.color}`;
-  const imageUrl = absoluteImageUrl(mueble.fotos?.[0]);
+  const imageUrl = absoluteImageUrl(mueble.fotos?.[0], requestOrigin);
 
   return {
     title,
@@ -62,13 +83,16 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function MueblePage({ params }) {
-  const { mueble, config } = await getPageData(params);
+  const [{ mueble, config }, requestOrigin] = await Promise.all([
+    getPageData(params),
+    getRequestOrigin(),
+  ]);
   if (!mueble || !mueble.activo) notFound();
 
   const fotos = Array.isArray(mueble.fotos) ? mueble.fotos : [];
   if (fotos.length === 0) notFound();
 
-  const whatsappUrl = buildMuebleWhatsAppUrl(mueble, config);
+  const whatsappUrl = buildMuebleWhatsAppUrl(mueble, config, requestOrigin);
 
   return (
     <>

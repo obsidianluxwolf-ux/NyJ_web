@@ -17,24 +17,41 @@ export default function Hero() {
     )
     .slice(0, MAX_SHOWCASE_ITEMS);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const touchStartXRef = useRef(null);
+  const didSwipeRef = useRef(false);
   const whatsappUrl = buildGeneralWhatsAppUrl(undefined, config);
 
   useEffect(() => {
-    if (showcaseItems.length <= 1) return undefined;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = () => setPrefersReducedMotion(mediaQuery.matches);
+    handleMotionChange();
+    mediaQuery.addEventListener?.('change', handleMotionChange);
+
+    return () => {
+      mediaQuery.removeEventListener?.('change', handleMotionChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (showcaseItems.length <= 1 || prefersReducedMotion) return undefined;
 
     const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % showcaseItems.length);
     }, AUTOPLAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex, showcaseItems.length]);
+  }, [activeIndex, showcaseItems.length, prefersReducedMotion]);
 
   const safeActiveIndex =
     showcaseItems.length > 0 ? activeIndex % showcaseItems.length : 0;
   const currentItem = showcaseItems[safeActiveIndex] || showcaseItems[0];
+  const currentItemHref = currentItem
+    ? `/mueble/${encodeURIComponent(String(currentItem.id))}`
+    : '/catalogo';
 
   const handleTouchStart = (event) => {
+    didSwipeRef.current = false;
     if (showcaseItems.length <= 1) return;
     touchStartXRef.current = event.touches[0].clientX;
   };
@@ -45,6 +62,7 @@ export default function Hero() {
     touchStartXRef.current = null;
 
     if (Math.abs(deltaX) > 40) {
+      didSwipeRef.current = true;
       if (deltaX < 0) {
         setActiveIndex((prev) => (prev + 1) % showcaseItems.length);
       } else {
@@ -52,6 +70,13 @@ export default function Hero() {
           (prev) => (prev - 1 + showcaseItems.length) % showcaseItems.length
         );
       }
+    }
+  };
+
+  const handleStageClick = (event) => {
+    if (didSwipeRef.current) {
+      event.preventDefault();
+      didSwipeRef.current = false;
     }
   };
 
@@ -65,16 +90,15 @@ export default function Hero() {
 
           <p className="hero-subtitle">
             <span className="hero-desktop-inline">
-              En <strong>Carpintería NyJ</strong> diseñamos y fabricamos{' '}
+              En <strong>Carpintería NyJ</strong> diseñamos y fabricamos
+              mobiliario duradero para hogar y oficina en Tingo María, Huánuco,
+              con madera seca y curada, ensambles sólidos y acabados
+              profesionales.
             </span>
-            <span className="hero-mobile-inline">Fabricamos </span>
-            mobiliario duradero para hogar y oficina en Tingo María
-            <span className="hero-desktop-inline">, Huánuco</span>, con madera
-            seca y curada
-            <span className="hero-desktop-inline">
-              , ensambles sólidos y acabados profesionales
+            <span className="hero-mobile-inline">
+              Muebles para hogar y oficina en Tingo María, con madera seca y
+              curada.
             </span>
-            .
           </p>
 
           <div className="hero-actions">
@@ -155,7 +179,16 @@ export default function Hero() {
           onTouchEnd={handleTouchEnd}
           aria-label="Muestra animada de productos del catálogo NyJ"
         >
-          <div className="hero-showcase-stage">
+          <Link
+            href={currentItemHref}
+            className="hero-showcase-stage"
+            onClick={handleStageClick}
+            aria-label={
+              currentItem
+                ? `Ver detalle de ${currentItem.nombre}`
+                : 'Ver catálogo de muebles'
+            }
+          >
             {showcaseItems.map((item, idx) => {
               const isActive = idx === safeActiveIndex;
               const isNext =
@@ -185,7 +218,7 @@ export default function Hero() {
               );
             })}
             <div className="hero-showcase-scrim" aria-hidden="true" />
-            {showcaseItems.length > 1 && (
+            {showcaseItems.length > 1 && !prefersReducedMotion && (
               <div className="hero-showcase-progress-track" aria-hidden="true">
                 <div
                   key={safeActiveIndex}
@@ -193,7 +226,7 @@ export default function Hero() {
                 />
               </div>
             )}
-          </div>
+          </Link>
 
           {currentItem && (
             <figcaption className="hero-showcase-footer">
@@ -201,7 +234,7 @@ export default function Hero() {
                 <span className="hero-showcase-meta">
                   {currentItem.categoria} · {currentItem.madera}
                 </span>
-                <Link href="/catalogo" className="hero-showcase-title">
+                <Link href={currentItemHref} className="hero-showcase-title">
                   {currentItem.nombre}
                 </Link>
               </div>
