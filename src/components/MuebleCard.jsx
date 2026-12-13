@@ -20,12 +20,24 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
   const fotos = Array.isArray(mueble.fotos) ? mueble.fotos.slice(0, 3) : [];
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const touchStartXRef = useRef(null);
   const mediaRef = useRef(null);
 
   const safeIndex = activeIndex < fotos.length ? activeIndex : 0;
   const fotoUrl = fotos[safeIndex] || '';
   const hasMultiplePhotos = fotos.length > 1;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 639px)');
+    const handleViewportChange = () => setIsMobile(mediaQuery.matches);
+    handleViewportChange();
+    mediaQuery.addEventListener?.('change', handleViewportChange);
+
+    return () => {
+      mediaQuery.removeEventListener?.('change', handleViewportChange);
+    };
+  }, []);
 
   const handlePrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + fotos.length) % fotos.length);
@@ -62,6 +74,12 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
   }, [isHovered, hasMultiplePhotos, handleNext, handlePrev]);
 
   const handleGalleryKeyDown = (event) => {
+    if (isMobile && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      onVerDetalle(mueble, safeIndex);
+      return;
+    }
+
     if (!hasMultiplePhotos) return;
 
     if (event.key === 'ArrowRight') {
@@ -71,6 +89,17 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
       event.preventDefault();
       handlePrev();
     }
+  };
+
+  const handleMobileDetailClick = (event) => {
+    if (!isMobile || event.target.closest('button')) return;
+    onVerDetalle(mueble, safeIndex);
+  };
+
+  const handleMobileTitleKeyDown = (event) => {
+    if (!isMobile || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    onVerDetalle(mueble, safeIndex);
   };
 
   const handleTouchStart = (event) => {
@@ -120,6 +149,7 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
             : `Foto de ${mueble.nombre}`
         }
         onKeyDown={handleGalleryKeyDown}
+        onClick={handleMobileDetailClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -210,12 +240,24 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
       </div>
 
       <div className="mueble-body">
-        <div className="mueble-specs">
+        <div className="mueble-specs mueble-desktop-specs">
           <span className="wood-tag">Madera: {mueble.madera}</span>
           <span className="color-tag">Color: {mueble.color}</span>
         </div>
 
-        <h3 className="mueble-title">{mueble.nombre}</h3>
+        <p className="mueble-mobile-specs">
+          {mueble.madera} · {mueble.color}
+        </p>
+
+        <h3
+          className="mueble-title mueble-title-trigger"
+          onClick={handleMobileDetailClick}
+          onKeyDown={handleMobileTitleKeyDown}
+          role={isMobile ? 'button' : undefined}
+          tabIndex={isMobile ? 0 : undefined}
+        >
+          {mueble.nombre}
+        </h3>
         <p className="mueble-desc">{mueble.descripcion_corta}</p>
 
         <div className="mueble-actions">
