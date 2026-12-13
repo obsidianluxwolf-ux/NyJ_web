@@ -1202,18 +1202,18 @@ button {
 @media (max-width: 639px) {
   .mueble-card {
     flex-direction: row;
-    align-items: stretch;
+    align-items: center;
     height: auto;
-    min-height: 136px;
+    min-height: 0;
   }
 
   .mueble-media {
-    flex: 0 0 128px;
-    width: 128px;
-    height: auto;
-    align-self: stretch;
+    flex: 0 0 116px;
+    width: 116px;
+    height: 116px;
+    align-self: center;
     aspect-ratio: auto;
-    min-height: 136px;
+    min-height: 0;
     cursor: pointer;
   }
 
@@ -1240,13 +1240,20 @@ button {
   .mueble-body {
     min-width: 0;
     height: auto;
-    padding: 10px;
-    gap: 4px;
+    padding: 7px 8px;
+    gap: 2px;
     justify-content: flex-start;
   }
 
   .mueble-title-trigger {
     order: 1;
+    width: 100%;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
   }
 
   .mueble-title-trigger {
@@ -1268,8 +1275,8 @@ button {
     flex-direction: column;
     width: 100%;
     min-width: 0;
-    gap: 6px;
-    margin-top: 10px;
+    gap: 4px;
+    margin-top: 6px;
     order: 3;
   }
 
@@ -1279,9 +1286,9 @@ button {
     min-width: 0;
     min-height: 0;
     justify-content: center;
-    padding: 6px 10px;
+    padding: 4px 8px;
     font-size: 0.75rem;
-    line-height: 1.2;
+    line-height: 1;
     white-space: nowrap;
   }
 
