@@ -1576,7 +1576,7 @@ button {
     flex: 0 0 auto;
     min-height: 0;
     max-height: none;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 4 / 5;
   }
 
   .modal-main-img {
@@ -1616,10 +1616,9 @@ button {
   .modal-desc {
     font-size: 0.88rem;
     line-height: 1.45;
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    min-height: 2.9em;
+    display: block;
+    overflow: visible;
   }
 
   .modal-spec-item {
