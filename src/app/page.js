@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Hero from '@/components/Hero';
 import FeaturedMuebles from '@/components/FeaturedMuebles';
+import HomeMaderasShowcase from '@/components/HomeMaderasShowcase';
 import { getPublicStore } from '@/lib/serverStore';
 import { buildGeneralWhatsAppUrl } from '@/lib/whatsapp';
 
@@ -38,7 +39,7 @@ export default async function HomePage() {
   const whatsappUrl = buildGeneralWhatsAppUrl(undefined, config);
 
   return (
-    <div className="home-artisan">
+    <div className="home-workshop">
       <Hero />
 
       <FeaturedMuebles muebles={mueblesDestacados} />
@@ -62,28 +63,14 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="maderas-grid home-maderas-rail">
-            {MADERAS_RESUMEN.map((item) => (
-              <article key={item.nombre} className="madera-card">
-                <div
-                  className={`madera-swatch ${item.swatchClass}`}
-                  aria-hidden="true"
-                />
-                <div className="madera-card-header">
-                  <h3 className="madera-name">{item.nombre}</h3>
-                  <span className="madera-tag">{item.etiqueta}</span>
-                </div>
-                <p className="madera-desc">{item.resumen}</p>
-              </article>
-            ))}
-          </div>
+          <HomeMaderasShowcase maderas={MADERAS_RESUMEN} />
         </div>
       </section>
 
-      <div className="home-artisan-seal" aria-hidden="true">
-        <div className="container home-artisan-seal-inner">
-          <span className="home-artisan-seal-rule" />
-          <span className="home-artisan-seal-badge">
+      <div className="home-workshop-seal" aria-hidden="true">
+        <div className="container home-workshop-seal-inner">
+          <span className="home-workshop-seal-rule" />
+          <span className="home-workshop-seal-badge">
             <svg
               width="14"
               height="14"
@@ -97,9 +84,9 @@ export default async function HomePage() {
               <polygon points="12 2 22 12 12 22 2 12 12 2" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <span>Taller Artesanal · Ensamble Macizo</span>
+            <span>Taller NyJ · Ensamble Macizo</span>
           </span>
-          <span className="home-artisan-seal-rule" />
+          <span className="home-workshop-seal-rule" />
         </div>
       </div>
 
