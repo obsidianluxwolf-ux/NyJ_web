@@ -161,7 +161,7 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
           decoding="async"
         />
 
-        <span className="mueble-cat-badge">{mueble.categoria}</span>
+        <span className="mueble-cat-badge hidden sm:inline-flex">{mueble.categoria}</span>
 
         {hasMultiplePhotos && (
           <>

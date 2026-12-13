@@ -954,6 +954,16 @@ button {
   letter-spacing: 0.03em;
 }
 
+.mueble-cat-badge.hidden {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .mueble-cat-badge.sm\:inline-flex {
+    display: inline-flex;
+  }
+}
+
 .mueble-photo-counter {
   position: absolute;
   top: 12px;
