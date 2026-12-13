@@ -62,9 +62,11 @@ export function buildGeneralWhatsAppUrl(message, config) {
   )}`;
 }
 
-export function buildMuebleWhatsAppUrl({ nombre, madera, color }, config) {
+export function buildMuebleWhatsAppUrl({ nombre, madera, color, fotos }, config) {
   const resolved = resolveWorkshopConfig(config);
-  const message = `Hola ${resolved.businessName}, deseo cotizar este trabajo a medida:\n• Modelo: ${nombre}\n• Madera: ${madera}\n• Color: ${color}\n¿Podrían brindarme asesoría y presupuesto?`;
+  const photoUrl = Array.isArray(fotos) ? String(fotos[0] || '').trim() : '';
+  const photoLine = photoUrl ? `\n• Foto de referencia: ${photoUrl}` : '';
+  const message = `Hola ${resolved.businessName}, deseo cotizar este trabajo a medida:\n• Modelo: ${nombre}\n• Madera: ${madera}\n• Color: ${color}\n¿Podrían brindarme asesoría y presupuesto?${photoLine}`;
   return `https://wa.me/${resolved.whatsappNumber}?text=${encodeURIComponent(
     message
   )}`;

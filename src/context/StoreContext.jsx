@@ -67,16 +67,11 @@ export function StoreProvider({ initialStore, children }) {
       const res = await fetch('/api/store', { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
-      setStoreState({
-        muebles: Array.isArray(data?.muebles)
-          ? data.muebles
-          : FALLBACK_STORE.muebles,
-        config: resolveWorkshopConfig(data?.config),
-      });
+      applyAndBroadcast(data);
     } catch {
       // Keep existing state on network error
     }
-  }, []);
+  }, [applyAndBroadcast]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('BroadcastChannel' in window)) {

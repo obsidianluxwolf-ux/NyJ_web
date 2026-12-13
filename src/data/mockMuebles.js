@@ -6,6 +6,8 @@ export const CATEGORIAS = [
   'Oficina',
   'Almacenamiento',
   'Otros',
+  'Puertas y Ventanas',
+  'Cocina',
 ];
 
 export const MADERAS = ['Todas', 'Cedro', 'Tornillo', 'Muena'];

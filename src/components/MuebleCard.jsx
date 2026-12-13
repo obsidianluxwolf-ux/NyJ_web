@@ -97,6 +97,7 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
       nombre: mueble.nombre,
       madera: mueble.madera,
       color: mueble.color,
+      fotos: mueble.fotos,
     },
     config
   );
