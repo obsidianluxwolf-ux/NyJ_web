@@ -8,11 +8,15 @@ import {
   resolveWorkshopConfig,
 } from '@/lib/whatsapp';
 import {
+  createServiceSupabaseClient,
   createPublicSupabaseClient,
+  isSupabaseAdminConfigured,
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
 
 const STORE_PATH = path.join(process.cwd(), 'data', 'store.json');
+const MUEBLE_FIELDS =
+  'id,categoria,nombre,descripcion_corta,madera,color,activo,fotos,created_at';
 
 export const CONFIGURATION_FIELDS = [
   'business_name',
@@ -26,6 +30,8 @@ export const CONFIGURATION_FIELDS = [
   'maps_query',
   'default_whatsapp_message',
 ];
+
+const CONFIGURATION_SELECT = `${CONFIGURATION_FIELDS.join(',')},updated_at`;
 
 export function normalizeWorkshopConfig(rawConfig) {
   const base = { ...DEFAULT_WORKSHOP_CONFIG, ...(rawConfig || {}) };
@@ -89,6 +95,21 @@ export function mapWorkshopConfigToSupabase(config) {
   };
 }
 
+export async function updateWorkshopConfig(config) {
+  if (!isSupabaseAdminConfigured()) {
+    throw new Error('Falta SUPABASE_SERVICE_ROLE_KEY.');
+  }
+
+  const { data, error } = await createServiceSupabaseClient()
+    .from('configuracion_taller')
+    .upsert(mapWorkshopConfigToSupabase(config), { onConflict: 'id' })
+    .select(CONFIGURATION_SELECT)
+    .single();
+
+  if (error) throw error;
+  return mapSupabaseConfigRow(data);
+}
+
 let localStorePromise;
 
 async function getLocalStore() {
@@ -119,7 +140,7 @@ export async function getPublicStore() {
   const [mueblesResult, configResult] = await Promise.all([
     supabase
       .from('muebles')
-      .select('id,categoria,nombre,descripcion_corta,madera,color,activo,fotos,created_at')
+      .select(MUEBLE_FIELDS)
       .eq('activo', true)
       .order('created_at', { ascending: false }),
     supabase
@@ -137,4 +158,27 @@ export async function getPublicStore() {
       ? fallback.config
       : mapSupabaseConfigRow(configResult.data) || fallback.config,
   };
+}
+
+export async function getPublicMuebleById(id) {
+  const normalizedId = String(id || '').trim();
+  if (!normalizedId) return null;
+
+  const local = await getLocalStore();
+
+  if (isSupabaseConfigured()) {
+    const { data, error } = await createPublicSupabaseClient()
+      .from('muebles')
+      .select(MUEBLE_FIELDS)
+      .eq('id', normalizedId)
+      .eq('activo', true)
+      .maybeSingle();
+
+    if (!error) return data ? toPublicMueble(data) : null;
+  }
+
+  const fallback = local.muebles.find(
+    (mueble) => String(mueble.id) === normalizedId && mueble.activo !== false
+  );
+  return fallback ? toPublicMueble(fallback) : null;
 }

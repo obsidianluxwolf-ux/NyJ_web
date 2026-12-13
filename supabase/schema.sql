@@ -86,8 +86,32 @@ create table if not exists public.configuracion_taller (
   updated_at timestamptz not null default now()
 );
 
-insert into public.configuracion_taller (id)
-values (1)
+insert into public.configuracion_taller (
+  id,
+  business_name,
+  tagline,
+  navbar_subtitle,
+  address,
+  short_address,
+  phone_display,
+  whatsapp_number,
+  schedule,
+  maps_query,
+  default_whatsapp_message
+)
+values (
+  1,
+  'Carpintería NyJ',
+  'Fabricantes de mobiliario a medida',
+  'Tingo María · Madera Maciza',
+  'Jirón Varsovia, Tingo María, Provincia de Leoncio Prado, Huánuco, Perú',
+  'Jirón Varsovia, Tingo María, Huánuco',
+  '+51 984 765 444',
+  '51984765444',
+  'Lunes a Sábado hasta las 18:00 hrs.',
+  '-9.288312,-75.988471',
+  'Hola Carpintería NyJ, me gustaría solicitar una cotización para un mueble de madera maciza a medida.'
+)
 on conflict (id) do nothing;
 
 create or replace function public.set_configuracion_taller_updated_at()

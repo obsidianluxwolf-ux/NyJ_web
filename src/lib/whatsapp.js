@@ -51,6 +51,19 @@ export function resolveWorkshopConfig(customConfig) {
 export const WORKSHOP_INFO = resolveWorkshopConfig(DEFAULT_WORKSHOP_CONFIG);
 export const WHATSAPP_NUMBER = WORKSHOP_INFO.whatsappNumber;
 
+export function getSiteUrl() {
+  const configuredUrl = String(process.env.NEXT_PUBLIC_SITE_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (configuredUrl) return configuredUrl;
+
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin;
+  }
+
+  return 'http://localhost:3000';
+}
+
 export function buildGeneralWhatsAppUrl(message, config) {
   const resolved = resolveWorkshopConfig(config);
   const text =
@@ -62,11 +75,13 @@ export function buildGeneralWhatsAppUrl(message, config) {
   )}`;
 }
 
-export function buildMuebleWhatsAppUrl({ nombre, madera, color, fotos }, config) {
+export function buildMuebleWhatsAppUrl({ id, nombre, madera, color }, config) {
   const resolved = resolveWorkshopConfig(config);
-  const photoUrl = Array.isArray(fotos) ? String(fotos[0] || '').trim() : '';
-  const photoLine = photoUrl ? `\n• Foto de referencia: ${photoUrl}` : '';
-  const message = `Hola ${resolved.businessName}, deseo cotizar este trabajo a medida:\n• Modelo: ${nombre}\n• Madera: ${madera}\n• Color: ${color}\n¿Podrían brindarme asesoría y presupuesto?${photoLine}`;
+  const detailUrl = id
+    ? `${getSiteUrl()}/mueble/${encodeURIComponent(String(id))}`
+    : '';
+  const detailLine = detailUrl ? `\n• Ver ficha y fotos: ${detailUrl}` : '';
+  const message = `Hola ${resolved.businessName}, deseo cotizar este trabajo a medida:\n• Modelo: ${nombre}\n• Madera: ${madera}\n• Color: ${color}\n¿Podrían brindarme asesoría y presupuesto?${detailLine}`;
   return `https://wa.me/${resolved.whatsappNumber}?text=${encodeURIComponent(
     message
   )}`;

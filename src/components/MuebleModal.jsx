@@ -129,10 +129,10 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
 
   const whatsappUrl = buildMuebleWhatsAppUrl(
     {
+      id: mueble.id,
       nombre: mueble.nombre,
       madera: mueble.madera,
       color: mueble.color,
-      fotos: mueble.fotos,
     },
     config
   );

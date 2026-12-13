@@ -94,10 +94,10 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
 
   const whatsappUrl = buildMuebleWhatsAppUrl(
     {
+      id: mueble.id,
       nombre: mueble.nombre,
       madera: mueble.madera,
       color: mueble.color,
-      fotos: mueble.fotos,
     },
     config
   );

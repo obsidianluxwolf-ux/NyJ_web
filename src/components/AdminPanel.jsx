@@ -201,7 +201,11 @@ export default function AdminPanel({ userEmail }) {
         body: JSON.stringify({ config: configForm }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudo guardar la configuración.');
+      if (!response.ok) {
+        throw new Error(
+          data.error || data.detail || 'No se pudo guardar la configuración.'
+        );
+      }
       setConfigForm(resolveWorkshopConfig(data.config));
       await refreshStore();
       showNotice('Configuración del taller actualizada.');

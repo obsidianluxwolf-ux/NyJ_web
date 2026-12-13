@@ -1,12 +1,9 @@
 import { NextResponse } from 'next/server';
 import {
-  CONFIGURATION_FIELDS,
   getPublicStore,
-  mapSupabaseConfigRow,
-  mapWorkshopConfigToSupabase,
+  updateWorkshopConfig,
 } from '@/lib/serverStore';
 import {
-  createServiceSupabaseClient,
   getAuthenticatedUser,
   isSupabaseAdminConfigured,
 } from '@/lib/supabase/server';
@@ -18,10 +15,10 @@ export async function GET() {
 }
 
 export async function PUT(request) {
-  const { user } = await getAuthenticatedUser();
+  const { user, error: authError } = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json(
-      { error: 'Debes iniciar sesión como administrador.' },
+      { error: authError?.message || 'Debes iniciar sesión como administrador.' },
       { status: 401 }
     );
   }
@@ -37,33 +34,22 @@ export async function PUT(request) {
     const body = await request.json();
     const currentStore = await getPublicStore();
     const requestedConfig = body?.config || body;
-    const payload = mapWorkshopConfigToSupabase({
+    const nextConfig = {
       ...currentStore.config,
       ...requestedConfig,
-    });
-
-    const { data, error } = await createServiceSupabaseClient()
-      .from('configuracion_taller')
-      .update(payload)
-      .eq('id', 1)
-      .select(`${CONFIGURATION_FIELDS.join(',')},updated_at`)
-      .single();
-
-    if (error) {
-      return NextResponse.json(
-        { error: 'No se pudo guardar la configuración del taller.', detail: error.message },
-        { status: 400 }
-      );
-    }
+    };
+    const config = await updateWorkshopConfig(nextConfig);
 
     return NextResponse.json({
       muebles: currentStore.muebles,
-      config: mapSupabaseConfigRow(data),
+      config,
     });
-  } catch {
+  } catch (error) {
+    const message =
+      error?.message || 'No se pudo guardar la configuración del taller.';
     return NextResponse.json(
-      { error: 'La configuración enviada no es válida.' },
-      { status: 400 }
+      { error: message },
+      { status: 500 }
     );
   }
 }
