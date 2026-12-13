@@ -1576,7 +1576,7 @@ button {
     flex: 0 0 auto;
     min-height: 0;
     max-height: none;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 7 / 8;
   }
 
   .modal-main-img {
