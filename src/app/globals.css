@@ -1100,6 +1100,81 @@ button {
   }
 }
 
+/* Tarjetas compactas en teléfonos; la apariencia desde 640px permanece intacta. */
+@media (max-width: 639px) {
+  .muebles-grid {
+    gap: 16px;
+  }
+
+  .mueble-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .mueble-img {
+    object-position: center;
+  }
+
+  .mueble-cat-badge,
+  .mueble-photo-counter {
+    top: 8px;
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+
+  .mueble-cat-badge {
+    left: 8px;
+  }
+
+  .mueble-photo-counter {
+    right: 8px;
+  }
+
+  .mueble-body {
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .mueble-specs {
+    gap: 6px;
+  }
+
+  .wood-tag,
+  .color-tag {
+    padding: 3px 8px;
+    font-size: 0.73rem;
+  }
+
+  .mueble-title,
+  .mueble-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+  }
+
+  .mueble-title {
+    font-size: 1rem;
+    line-height: 1.25;
+    -webkit-line-clamp: 2;
+  }
+
+  .mueble-desc {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    -webkit-line-clamp: 2;
+  }
+
+  .mueble-actions {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .mueble-actions .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+}
+
 .empty-state {
   background-color: var(--surface-white);
   border: 1px solid var(--border-warm);
