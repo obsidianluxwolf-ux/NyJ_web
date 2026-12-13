@@ -1,0 +1,241 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useStore } from '@/context/StoreContext';
+import { buildMuebleWhatsAppUrl } from '@/lib/whatsapp';
+
+function isTypingElement(target) {
+  if (!target) return false;
+  const tag = target.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable
+  );
+}
+
+export default function MuebleCard({ mueble, onVerDetalle }) {
+  const { config } = useStore();
+  const fotos = Array.isArray(mueble.fotos) ? mueble.fotos.slice(0, 3) : [];
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const touchStartXRef = useRef(null);
+  const mediaRef = useRef(null);
+
+  const safeIndex = activeIndex < fotos.length ? activeIndex : 0;
+  const fotoUrl = fotos[safeIndex] || '';
+  const hasMultiplePhotos = fotos.length > 1;
+
+  const handlePrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + fotos.length) % fotos.length);
+  }, [fotos.length]);
+
+  const handleNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % fotos.length);
+  }, [fotos.length]);
+
+  useEffect(() => {
+    if (!isHovered || !hasMultiplePhotos) return undefined;
+
+    const handleHoverKeyDown = (event) => {
+      if (event.defaultPrevented) return;
+      if (isTypingElement(event.target)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (mediaRef.current && mediaRef.current.contains(document.activeElement)) {
+        return;
+      }
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handleNext();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlePrev();
+      }
+    };
+
+    window.addEventListener('keydown', handleHoverKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleHoverKeyDown);
+    };
+  }, [isHovered, hasMultiplePhotos, handleNext, handlePrev]);
+
+  const handleGalleryKeyDown = (event) => {
+    if (!hasMultiplePhotos) return;
+
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      handleNext();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      handlePrev();
+    }
+  };
+
+  const handleTouchStart = (event) => {
+    if (!hasMultiplePhotos) return;
+    touchStartXRef.current = event.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (event) => {
+    if (!hasMultiplePhotos || touchStartXRef.current === null) return;
+    const deltaX = event.changedTouches[0].clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+
+    if (Math.abs(deltaX) > 40) {
+      if (deltaX < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+  };
+
+  const whatsappUrl = buildMuebleWhatsAppUrl(
+    {
+      nombre: mueble.nombre,
+      madera: mueble.madera,
+      color: mueble.color,
+    },
+    config
+  );
+
+  return (
+    <article
+      className="mueble-card"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div
+        ref={mediaRef}
+        className="mueble-media"
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carrusel"
+        aria-label={
+          hasMultiplePhotos
+            ? `Galería de ${mueble.nombre}, foto ${safeIndex + 1} de ${fotos.length}. Usa las flechas izquierda y derecha para cambiar de foto.`
+            : `Foto de ${mueble.nombre}`
+        }
+        onKeyDown={handleGalleryKeyDown}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        <img
+          src={fotoUrl}
+          alt={`${mueble.nombre} en madera ${mueble.madera} color ${mueble.color} — Foto ${safeIndex + 1} de ${fotos.length}`}
+          className="mueble-img"
+          loading="lazy"
+          decoding="async"
+        />
+
+        <span className="mueble-cat-badge">{mueble.categoria}</span>
+
+        {hasMultiplePhotos && (
+          <>
+            <span
+              className="mueble-photo-counter"
+              aria-live="polite"
+              aria-label={`Foto ${safeIndex + 1} de ${fotos.length}`}
+            >
+              {safeIndex + 1} / {fotos.length}
+            </span>
+
+            <button
+              type="button"
+              className="carousel-nav-btn carousel-nav-prev"
+              onClick={handlePrev}
+              aria-label={`Foto anterior de ${mueble.nombre}`}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className="carousel-nav-btn carousel-nav-next"
+              onClick={handleNext}
+              aria-label={`Siguiente foto de ${mueble.nombre}`}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <div
+              className="carousel-dots"
+              role="tablist"
+              aria-label={`Seleccionar foto de ${mueble.nombre}`}
+            >
+              {fotos.map((url, idx) => {
+                const isSelected = idx === safeIndex;
+                return (
+                  <button
+                    key={`${mueble.id}-dot-${idx}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={`Ver foto ${idx + 1} de ${fotos.length}`}
+                    className={`carousel-dot ${isSelected ? 'is-active' : ''}`}
+                    onClick={() => setActiveIndex(idx)}
+                  />
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="mueble-body">
+        <div className="mueble-specs">
+          <span className="wood-tag">Madera: {mueble.madera}</span>
+          <span className="color-tag">Color: {mueble.color}</span>
+        </div>
+
+        <h3 className="mueble-title">{mueble.nombre}</h3>
+        <p className="mueble-desc">{mueble.descripcion_corta}</p>
+
+        <div className="mueble-actions">
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => onVerDetalle(mueble, safeIndex)}
+          >
+            Ver detalle
+          </button>
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp"
+          >
+            Cotizar este mueble
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}

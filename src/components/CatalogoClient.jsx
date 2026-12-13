@@ -1,0 +1,209 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { CATEGORIAS, MADERAS } from '@/data/mockMuebles';
+import { useStore } from '@/context/StoreContext';
+import MuebleCard from './MuebleCard';
+import MuebleModal from './MuebleModal';
+
+function normalizeText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function muebleMatchesSearch(mueble, queryNorm) {
+  if (!queryNorm) return true;
+  const haystack = normalizeText(
+    `${mueble.nombre} ${mueble.descripcion_corta} ${mueble.madera} ${mueble.color} ${mueble.categoria}`
+  );
+  return haystack.includes(queryNorm);
+}
+
+export default function CatalogoClient({ muebles: fallbackMuebles }) {
+  const { muebles: storeMuebles } = useStore();
+  const muebles = Array.isArray(storeMuebles) ? storeMuebles : fallbackMuebles || [];
+  const [categoriaActiva, setCategoriaActiva] = useState('Todas');
+  const [maderaActiva, setMaderaActiva] = useState('Todas');
+  const [busqueda, setBusqueda] = useState('');
+  const [modalState, setModalState] = useState(null);
+
+  const resultados = useMemo(() => {
+    const queryNorm = normalizeText(busqueda.trim());
+
+    return muebles.filter((mueble) => {
+      if (!mueble.activo) return false;
+      if (categoriaActiva !== 'Todas' && mueble.categoria !== categoriaActiva) {
+        return false;
+      }
+      if (maderaActiva !== 'Todas' && mueble.madera !== maderaActiva) {
+        return false;
+      }
+      return muebleMatchesSearch(mueble, queryNorm);
+    });
+  }, [muebles, categoriaActiva, maderaActiva, busqueda]);
+
+  const hasActiveFilters =
+    categoriaActiva !== 'Todas' ||
+    maderaActiva !== 'Todas' ||
+    busqueda.trim() !== '';
+
+  const handleResetFilters = () => {
+    setCategoriaActiva('Todas');
+    setMaderaActiva('Todas');
+    setBusqueda('');
+  };
+
+  return (
+    <section id="catalogo" className="section">
+      <div className="container">
+        <div className="catalogo-controls">
+          <div>
+            <span className="filter-group-label">Categoría</span>
+            <div
+              className="category-tabs"
+              role="tablist"
+              aria-label="Filtrar por categoría"
+            >
+              {CATEGORIAS.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={categoriaActiva === cat}
+                  className={`category-tab ${
+                    categoriaActiva === cat ? 'is-active' : ''
+                  }`}
+                  onClick={() => setCategoriaActiva(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="filters-row-bottom">
+            <div>
+              <span className="filter-group-label">Tipo de madera</span>
+              <div
+                className="wood-pills"
+                role="group"
+                aria-label="Filtrar por tipo de madera"
+              >
+                {MADERAS.map((madera) => (
+                  <button
+                    key={madera}
+                    type="button"
+                    aria-pressed={maderaActiva === madera}
+                    className={`wood-pill ${
+                      maderaActiva === madera ? 'is-active' : ''
+                    }`}
+                    onClick={() => setMaderaActiva(madera)}
+                  >
+                    {madera}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="search-box">
+              <label htmlFor="catalogo-search" className="filter-group-label">
+                Buscar mueble, color o detalle
+              </label>
+              <div className="search-input-wrap">
+                <svg
+                  className="search-icon"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  id="catalogo-search"
+                  type="search"
+                  className="search-input"
+                  placeholder='Ej. "cama", "cedro", "nogal"...'
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                />
+                {busqueda && (
+                  <button
+                    type="button"
+                    className="search-clear"
+                    onClick={() => setBusqueda('')}
+                    aria-label="Limpiar búsqueda"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="catalogo-meta">
+          <p className="catalogo-count" aria-live="polite">
+            Mostrando {resultados.length}{' '}
+            {resultados.length === 1 ? 'trabajo' : 'trabajos'}
+          </p>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="catalogo-reset-btn"
+              onClick={handleResetFilters}
+            >
+              Limpiar filtros
+            </button>
+          )}
+        </div>
+
+        {resultados.length > 0 ? (
+          <div className="muebles-grid">
+            {resultados.map((mueble) => (
+              <MuebleCard
+                key={mueble.id}
+                mueble={mueble}
+                onVerDetalle={(selectedMueble, photoIndex) =>
+                  setModalState({ mueble: selectedMueble, photoIndex })
+                }
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <h3>No encontramos muebles con esos filtros</h3>
+            <p>
+              Prueba con otra madera, categoría o palabra clave. Recuerda que
+              también fabricamos cualquier diseño especial bajo pedido.
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleResetFilters}
+            >
+              Ver todos los muebles
+            </button>
+          </div>
+        )}
+      </div>
+
+      {modalState && (
+        <MuebleModal
+          mueble={modalState.mueble}
+          initialPhotoIndex={modalState.photoIndex}
+          onClose={() => setModalState(null)}
+        />
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,314 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { CATEGORIAS, MADERAS } from '@/data/mockMuebles';
+import { useStore } from '@/context/StoreContext';
+
+const CATEGORIAS_ADMIN = CATEGORIAS.filter((value) => value !== 'Todas');
+const MADERAS_ADMIN = MADERAS.filter((value) => value !== 'Todas');
+
+function emptyMueble() {
+  return {
+    categoria: CATEGORIAS_ADMIN[0],
+    nombre: '',
+    descripcion_corta: '',
+    madera: MADERAS_ADMIN[0],
+    color: '',
+    fotos: [],
+    activo: true,
+  };
+}
+
+export default function AdminPanel({ userEmail }) {
+  const { refreshStore } = useStore();
+  const [muebles, setMuebles] = useState([]);
+  const [form, setForm] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [filter, setFilter] = useState('');
+
+  async function loadMuebles() {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/muebles?includeInactive=1', { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo cargar el catálogo.');
+      setMuebles(Array.isArray(data) ? data : []);
+    } catch (loadError) {
+      setError(loadError.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadMuebles();
+  }, []);
+
+  const visibleMuebles = useMemo(() => {
+    const normalized = filter.trim().toLowerCase();
+    if (!normalized) return muebles;
+    return muebles.filter((mueble) =>
+      `${mueble.nombre} ${mueble.categoria} ${mueble.madera}`.toLowerCase().includes(normalized)
+    );
+  }, [muebles, filter]);
+
+  function updateForm(field, value) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function showNotice(message) {
+    setNotice(message);
+    window.setTimeout(() => setNotice(''), 3500);
+  }
+
+  async function saveMueble(event) {
+    event.preventDefault();
+    if (!form || form.fotos.length < 1 || form.fotos.length > 3) {
+      setError('El mueble debe tener entre 1 y 3 fotos.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    try {
+      const isEditing = Boolean(form.id);
+      const response = await fetch(isEditing ? `/api/muebles/${form.id}` : '/api/muebles', {
+        method: isEditing ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo guardar el mueble.');
+      setForm(null);
+      await loadMuebles();
+      await refreshStore();
+      showNotice(isEditing ? 'Mueble actualizado.' : 'Mueble creado.');
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function uploadPhotos(event) {
+    const selectedFiles = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!selectedFiles.length || !form) return;
+    if (form.fotos.length + selectedFiles.length > 3) {
+      setError('Solo puedes tener hasta 3 fotos por mueble.');
+      return;
+    }
+
+    setUploading(true);
+    setError('');
+    try {
+      const uploadedUrls = [];
+      for (const file of selectedFiles) {
+        const body = new FormData();
+        body.append('file', file);
+        const response = await fetch('/api/upload', { method: 'POST', body });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo subir la imagen.');
+        uploadedUrls.push(data.url);
+      }
+      updateForm('fotos', [...form.fotos, ...uploadedUrls]);
+    } catch (uploadError) {
+      setError(uploadError.message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function movePhoto(index, direction) {
+    const nextIndex = index + direction;
+    if (!form || nextIndex < 0 || nextIndex >= form.fotos.length) return;
+    const photos = [...form.fotos];
+    [photos[index], photos[nextIndex]] = [photos[nextIndex], photos[index]];
+    updateForm('fotos', photos);
+  }
+
+  async function toggleMueble(mueble) {
+    setError('');
+    try {
+      const response = await fetch(`/api/muebles/${mueble.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...mueble, activo: !mueble.activo }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo cambiar la visibilidad.');
+      await loadMuebles();
+      await refreshStore();
+    } catch (toggleError) {
+      setError(toggleError.message);
+    }
+  }
+
+  async function deleteMueble(mueble) {
+    if (!window.confirm(`¿Eliminar “${mueble.nombre}”? Esta acción no se puede deshacer.`)) return;
+    setError('');
+    try {
+      const response = await fetch(`/api/muebles/${mueble.id}`, { method: 'DELETE' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudo eliminar el mueble.');
+      await loadMuebles();
+      await refreshStore();
+      showNotice('Mueble eliminado.');
+    } catch (deleteError) {
+      setError(deleteError.message);
+    }
+  }
+
+  async function logout() {
+    await fetch('/api/admin/auth', { method: 'DELETE' });
+    window.location.href = '/admin/login';
+  }
+
+  return (
+    <section className="admin-page">
+      <div className="admin-topbar">
+        <div className="container admin-topbar-inner">
+          <div className="admin-brand-header">
+            <img src="/logo.png" alt="Carpintería NyJ" className="admin-topbar-logo" />
+            <div>
+              <span className="section-eyebrow">Panel privado</span>
+              <h1 className="admin-page-title">Catálogo de muebles</h1>
+            </div>
+          </div>
+          <div className="admin-topbar-actions">
+            <span className="admin-muted">{userEmail}</span>
+            <button type="button" className="btn btn-outline" onClick={logout}>Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container admin-main-container">
+        {notice && <div className="admin-toast is-success">{notice}</div>}
+        {error && (
+          <div className="admin-toast is-error">
+            <span>{error}</span>
+            <button type="button" className="admin-toast-close" onClick={() => setError('')} aria-label="Cerrar aviso">×</button>
+          </div>
+        )}
+
+        {form && (
+          <section className="admin-config-card" aria-labelledby="admin-form-title">
+            <div className="admin-photos-header">
+              <div>
+                <h2 id="admin-form-title" className="admin-card-heading">{form.id ? 'Editar mueble' : 'Nuevo mueble'}</h2>
+                <p className="admin-card-sub">Completa los datos y agrega entre 1 y 3 fotos.</p>
+              </div>
+              <button type="button" className="btn btn-outline" onClick={() => setForm(null)}>Cancelar</button>
+            </div>
+
+            <form onSubmit={saveMueble} className="admin-form-grid">
+              <label className="admin-field">
+                <span className="admin-label">Categoría</span>
+                <select className="admin-select" value={form.categoria} onChange={(event) => updateForm('categoria', event.target.value)}>
+                  {CATEGORIAS_ADMIN.map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              <label className="admin-field">
+                <span className="admin-label">Madera</span>
+                <select className="admin-select" value={form.madera} onChange={(event) => updateForm('madera', event.target.value)}>
+                  {MADERAS_ADMIN.map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              <label className="admin-field admin-field-full">
+                <span className="admin-label">Nombre</span>
+                <input className="admin-input" value={form.nombre} onChange={(event) => updateForm('nombre', event.target.value)} maxLength={120} required />
+              </label>
+              <label className="admin-field admin-field-full">
+                <span className="admin-label">Descripción corta</span>
+                <textarea className="admin-textarea" value={form.descripcion_corta} onChange={(event) => updateForm('descripcion_corta', event.target.value)} maxLength={140} required />
+                <span className="admin-field-hint">{form.descripcion_corta.length}/140 caracteres</span>
+              </label>
+              <label className="admin-field">
+                <span className="admin-label">Color</span>
+                <input className="admin-input" value={form.color} onChange={(event) => updateForm('color', event.target.value)} maxLength={80} required />
+              </label>
+              <label className="admin-checkbox-row">
+                <input type="checkbox" checked={form.activo} onChange={(event) => updateForm('activo', event.target.checked)} />
+                <span><strong>Visible en el catálogo</strong><br /><small>Desactívalo para ocultarlo sin eliminarlo.</small></span>
+              </label>
+
+              <div className="admin-field admin-field-full">
+                <div className="admin-photos-header">
+                  <span className="admin-label">Fotos ({form.fotos.length}/3)</span>
+                  <span className="admin-field-hint">La primera será la portada.</span>
+                </div>
+                <div className="admin-upload-box">
+                  <label className={`btn btn-outline admin-upload-trigger ${uploading || form.fotos.length >= 3 ? 'is-disabled' : ''}`}>
+                    {uploading ? 'Subiendo…' : 'Subir imágenes'}
+                    <input className="admin-file-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple disabled={uploading || form.fotos.length >= 3} onChange={uploadPhotos} />
+                  </label>
+                  <span className="admin-field-hint">JPG, PNG, WEBP o AVIF. Máximo 8 MB por archivo.</span>
+                </div>
+                {form.fotos.length > 0 && (
+                  <div className="admin-photos-grid">
+                    {form.fotos.map((photo, index) => (
+                      <div className="admin-photo-card" key={`${photo}-${index}`}>
+                        <img src={photo} alt={`Foto ${index + 1} de ${form.nombre || 'mueble'}`} />
+                        <span className="admin-photo-slot-tag">{index === 0 ? 'Portada' : `Foto ${index + 1}`}</span>
+                        <div className="admin-photo-card-controls">
+                          <button type="button" className="admin-photo-mini-btn" onClick={() => movePhoto(index, -1)} disabled={index === 0} aria-label="Mover a la izquierda">←</button>
+                          <button type="button" className="admin-photo-mini-btn is-remove" onClick={() => updateForm('fotos', form.fotos.filter((_, photoIndex) => photoIndex !== index))} aria-label="Quitar foto">×</button>
+                          <button type="button" className="admin-photo-mini-btn" onClick={() => movePhoto(index, 1)} disabled={index === form.fotos.length - 1} aria-label="Mover a la derecha">→</button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="admin-editor-actions admin-field-full">
+                <button type="button" className="btn btn-outline" onClick={() => setForm(null)}>Cancelar</button>
+                <button type="submit" className="btn btn-primary" disabled={saving || uploading}>{saving ? 'Guardando…' : 'Guardar mueble'}</button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        <section className="admin-panel-section">
+          <div className="admin-toolbar">
+            <div className="admin-toolbar-filters">
+              <label className="admin-field">
+                <span className="admin-label">Buscar</span>
+                <input className="admin-input" placeholder="Nombre, categoría o madera" value={filter} onChange={(event) => setFilter(event.target.value)} />
+              </label>
+            </div>
+            <button type="button" className="btn btn-primary admin-new-btn" onClick={() => { setError(''); setForm(emptyMueble()); }}>+ Nuevo mueble</button>
+          </div>
+
+          {loading ? <p className="admin-muted">Cargando muebles…</p> : visibleMuebles.length === 0 ? <p className="admin-muted">No hay muebles para mostrar.</p> : (
+            <div className="admin-products-list">
+              {visibleMuebles.map((mueble) => (
+                <article className={`admin-product-row ${mueble.activo ? '' : 'is-hidden-item'}`} key={mueble.id}>
+                  <div className="admin-product-media">
+                    {mueble.fotos?.[0] ? <img src={mueble.fotos[0]} alt="" className="admin-product-thumb" /> : <span className="admin-muted">Sin foto</span>}
+                    <span className="admin-photo-badge">{mueble.fotos?.length || 0} foto{mueble.fotos?.length === 1 ? '' : 's'}</span>
+                  </div>
+                  <div className="admin-product-info">
+                    <div className="admin-product-badges"><span className={`admin-status-pill ${mueble.activo ? 'is-visible' : 'is-hidden'}`}>{mueble.activo ? 'Visible' : 'Oculto'}</span><span className="admin-status-pill is-hidden">{mueble.categoria}</span><span className="admin-status-pill is-hidden">{mueble.madera}</span></div>
+                    <h2 className="admin-product-title">{mueble.nombre}</h2>
+                    <p className="admin-product-desc">{mueble.descripcion_corta}</p>
+                  </div>
+                  <div className="admin-product-actions">
+                    <label className="admin-toggle-label"><input type="checkbox" checked={mueble.activo} onChange={() => toggleMueble(mueble)} /><span>{mueble.activo ? 'Ocultar' : 'Activar'}</span></label>
+                    <button type="button" className="btn btn-outline admin-action-btn" onClick={() => { setError(''); setForm({ ...mueble, fotos: [...(mueble.fotos || [])] }); }}>Editar</button>
+                    <button type="button" className="btn admin-danger-outline admin-action-btn" onClick={() => deleteMueble(mueble)}>Eliminar</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </section>
+  );
+}
