@@ -9,9 +9,16 @@ export const metadata = {
     'Conoce los muebles y trabajos en madera maciza que fabricamos a medida en cedro, tornillo y muena.',
 };
 
-export default async function CatalogoPage() {
-  const { muebles } = await getPublicStore();
+export default async function CatalogoPage({ searchParams }) {
+  const [{ muebles }, resolvedSearchParams] = await Promise.all([
+    getPublicStore(),
+    searchParams,
+  ]);
   const mueblesActivos = muebles.filter((mueble) => mueble.activo);
+  const initialMadera =
+    typeof resolvedSearchParams?.madera === 'string'
+      ? resolvedSearchParams.madera
+      : '';
 
   return (
     <>
@@ -30,7 +37,10 @@ export default async function CatalogoPage() {
         </div>
       </section>
 
-      <CatalogoClient muebles={mueblesActivos} />
+      <CatalogoClient
+        muebles={mueblesActivos}
+        initialMadera={initialMadera}
+      />
     </>
   );
 }

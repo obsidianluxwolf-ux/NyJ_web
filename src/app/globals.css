@@ -2562,24 +2562,18 @@ button {
   line-height: 1.5;
 }
 
-.comparison-scroll-hint {
+.maderas-mobile-inline,
+.maderas-guide-mobile,
+.maderas-mobile-comparator {
   display: none;
 }
 
-@media (max-width: 639px) {
-  .comparison-scroll-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    margin-bottom: 10px;
-    border-radius: var(--radius-pill);
-    border: 1px solid rgba(74, 46, 27, 0.18);
-    background-color: var(--brand-walnut-soft);
-    color: var(--brand-walnut);
-    font-size: 0.78rem;
-    font-weight: 600;
-  }
+.maderas-cta-banner {
+  margin-top: 36px;
+}
+
+.maderas-cta-heading {
+  font-size: 1.45rem;
 }
 
 .comparison-table-wrap {
@@ -4363,7 +4357,10 @@ button {
 
   .maderas-slide-card,
   .maderas-slide-card.is-prev,
-  .maderas-slide-card.is-next {
+  .maderas-slide-card.is-next,
+  .maderas-guide-card,
+  .maderas-guide-card.is-prev,
+  .maderas-guide-card.is-next {
     transform: none;
     transition: opacity 0.2s ease;
   }
@@ -4371,5 +4368,451 @@ button {
   .home-featured-dot-fill,
   .maderas-autoplay-bar {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Guía Interactiva de Maderas Móvil (< 640px) — Identidad Taller NyJ
+   ========================================================================== */
+
+@media (max-width: 639px) {
+  .maderas-workshop {
+    background-color: #16110d;
+  }
+
+  .maderas-desktop-inline {
+    display: none;
+  }
+
+  .maderas-mobile-inline {
+    display: inline;
+  }
+
+  /* 1. Cabecera compacta (~120px) */
+  .page-hero.maderas-page-hero {
+    padding: 14px 0 16px;
+    background: radial-gradient(
+      125% 85% at 50% 0%,
+      #372316 0%,
+      #1b130d 64%,
+      #140e0a 100%
+    );
+    border-bottom: 1px solid rgba(226, 178, 126, 0.16);
+  }
+
+  .maderas-page-hero .section-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: #e2b27e;
+    margin-bottom: 6px;
+  }
+
+  .maderas-page-hero .page-hero-title {
+    font-size: 1.46rem;
+    line-height: 1.18;
+    color: #faf5ee;
+    margin-bottom: 6px;
+  }
+
+  .maderas-page-hero .page-hero-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.44;
+    color: #cfc3b5;
+  }
+
+  /* 2. Explorador interactivo Cedro | Tornillo | Muena con muestra real */
+  .maderas-workshop .maderas-explorer-section {
+    padding: 16px 0 26px;
+    background: linear-gradient(180deg, #1f1712 0%, #18120e 100%);
+    border-bottom: 1px solid rgba(226, 178, 126, 0.14);
+  }
+
+  .maderas-guide-desktop-grid {
+    display: none;
+  }
+
+  .maderas-guide-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .maderas-guide-stage {
+    display: grid;
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+
+  .maderas-guide-card {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(226, 178, 126, 0.24);
+    background: linear-gradient(170deg, #2a1f17 0%, #1e1611 100%);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 245, 232, 0.07);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(20px) scale(0.975);
+    transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .maderas-guide-card.is-prev {
+    transform: translateX(-20px) scale(0.975);
+  }
+
+  .maderas-guide-card.is-next {
+    transform: translateX(20px) scale(0.975);
+  }
+
+  .maderas-guide-card.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 2;
+  }
+
+  .maderas-sample-visual {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 158px;
+    overflow: hidden;
+    background-color: #16110d;
+    border-bottom: 1px solid rgba(226, 178, 126, 0.16);
+  }
+
+  .maderas-sample-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .maderas-sample-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(16, 11, 8, 0.05) 0%,
+      rgba(16, 11, 8, 0.48) 54%,
+      rgba(15, 10, 7, 0.92) 100%
+    );
+  }
+
+  .maderas-sample-caption {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 10px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .maderas-sample-kicker {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #e4b581;
+  }
+
+  .maderas-sample-name {
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #faf5ee;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .maderas-sample-swatch-banner {
+    display: flex;
+    align-items: flex-end;
+    height: 76px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(226, 178, 126, 0.18);
+  }
+
+  .maderas-sample-swatch-banner .maderas-sample-kicker {
+    color: #fffaf3;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .maderas-guide-card-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .maderas-guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .maderas-guide-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .maderas-guide-title-wrap .madera-swatch {
+    width: 28px;
+    height: 8px;
+  }
+
+  .maderas-guide-name {
+    font-family: var(--font-serif);
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #faf5ee;
+    line-height: 1.15;
+  }
+
+  .maderas-guide-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #e2b27e;
+    background-color: rgba(226, 178, 126, 0.12);
+    border: 1px solid rgba(226, 178, 126, 0.24);
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+  }
+
+  .maderas-guide-desc {
+    font-size: 0.88rem;
+    line-height: 1.52;
+    color: #cfc3b5;
+  }
+
+  .maderas-key-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .maderas-key-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    background-color: rgba(255, 246, 235, 0.045);
+    border: 1px solid rgba(226, 178, 126, 0.16);
+  }
+
+  .maderas-key-stat-wide {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .maderas-key-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #e2b27e;
+  }
+
+  .maderas-key-value {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #faf5ee;
+    line-height: 1.3;
+  }
+
+  .maderas-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(226, 178, 126, 0.14);
+  }
+
+  .maderas-detail-list dt {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #e2b27e;
+    margin-bottom: 2px;
+  }
+
+  .maderas-detail-list dd {
+    font-size: 0.84rem;
+    line-height: 1.48;
+    color: #d6cabd;
+  }
+
+  .maderas-guide-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .maderas-guide-actions .btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.88rem;
+    border-radius: 10px;
+  }
+
+  .maderas-btn-catalog {
+    background: linear-gradient(180deg, #e7ba86 0%, #cc975c 100%);
+    border-color: rgba(255, 235, 210, 0.35);
+    color: #1b120b;
+    font-weight: 700;
+  }
+
+  /* 3. Comparador directo de 3 columnas sin scroll horizontal + cierre */
+  .maderas-workshop .maderas-compare-section {
+    background: linear-gradient(180deg, #140f0b 0%, #1c1917 100%);
+    border-top: 0;
+    border-bottom: 0;
+    padding: 24px 0 32px;
+  }
+
+  .maderas-compare-section .maderas-compare-header {
+    margin-bottom: 16px;
+  }
+
+  .maderas-compare-section .section-eyebrow {
+    color: #e2b27e;
+  }
+
+  .maderas-compare-section .section-title {
+    color: #faf5ee;
+    font-size: 1.4rem;
+    margin-bottom: 0;
+  }
+
+  .maderas-compare-section .comparison-table-wrap {
+    display: none;
+  }
+
+  .maderas-mobile-comparator {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .comparator-row-card {
+    padding: 12px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #241b14 0%, #1d1510 100%);
+    border: 1px solid rgba(226, 178, 126, 0.18);
+  }
+
+  .comparator-row-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #e2b27e;
+    margin-bottom: 8px;
+  }
+
+  .comparator-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .comparator-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 8px 7px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 246, 235, 0.08);
+    background-color: rgba(255, 246, 235, 0.03);
+    text-align: left;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .comparator-col.is-highlighted {
+    border-color: rgba(228, 181, 129, 0.48);
+    background-color: rgba(228, 181, 129, 0.12);
+  }
+
+  .comparator-wood-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #faf5ee;
+  }
+
+  .comparator-wood-val {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    color: #cfc3b5;
+  }
+
+  .comparator-col.is-highlighted .comparator-wood-val {
+    color: #f6e7d4;
+    font-weight: 600;
+  }
+
+  .maderas-cta-banner {
+    margin-top: 22px;
+    padding: 22px 18px;
+    gap: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(226, 178, 126, 0.28);
+    background: radial-gradient(
+      130% 120% at 0% 0%,
+      #382417 0%,
+      #241811 62%,
+      #1d140e 100%
+    );
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 244, 229, 0.09);
+  }
+
+  .maderas-cta-banner .maderas-cta-heading {
+    font-size: 1.32rem;
+    color: #faf5ee;
+    margin-bottom: 8px;
+  }
+
+  .maderas-cta-banner .section-subtitle {
+    font-size: 0.89rem;
+    color: #cfc3b5;
+  }
+
+  .maderas-cta-banner .cta-banner-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .maderas-cta-banner .cta-banner-actions .btn {
+    width: 100%;
+  }
+
+  .maderas-cta-banner .cta-banner-actions .btn-outline {
+    background-color: rgba(226, 178, 126, 0.1);
+    border-color: rgba(226, 178, 126, 0.42);
+    color: #f4e2cb;
   }
 }

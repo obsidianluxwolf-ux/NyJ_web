@@ -21,15 +21,31 @@ function muebleMatchesSearch(mueble, queryNorm) {
   return haystack.includes(queryNorm);
 }
 
-export default function CatalogoClient({ muebles: fallbackMuebles }) {
+function resolveValidMadera(rawValue) {
+  const normalized = normalizeText(String(rawValue || '').trim());
+  if (!normalized) return 'Todas';
+  const matched = MADERAS.find((madera) => normalizeText(madera) === normalized);
+  return matched || 'Todas';
+}
+
+export default function CatalogoClient({
+  muebles: fallbackMuebles,
+  initialMadera = '',
+}) {
   const { muebles: storeMuebles } = useStore();
   const muebles = Array.isArray(storeMuebles) ? storeMuebles : fallbackMuebles || [];
   const [categoriaActiva, setCategoriaActiva] = useState('Todas');
-  const [maderaActiva, setMaderaActiva] = useState('Todas');
+  const [maderaActiva, setMaderaActiva] = useState(() =>
+    resolveValidMadera(initialMadera)
+  );
   const [busqueda, setBusqueda] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [modalState, setModalState] = useState(null);
+
+  useEffect(() => {
+    setMaderaActiva(resolveValidMadera(initialMadera));
+  }, [initialMadera]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 639px)');
