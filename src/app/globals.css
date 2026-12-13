@@ -1538,12 +1538,13 @@ button {
 
   .modal-dialog {
     width: 100%;
-    height: 96dvh;
-    max-height: 96dvh;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: 0;
   }
 
   .modal-header {
@@ -1585,7 +1586,7 @@ button {
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 0 16px 20px;
+    padding: 0;
   }
 
   .modal-content > div:first-child {
@@ -1600,6 +1601,10 @@ button {
     min-height: 0;
     max-height: none;
     aspect-ratio: 7 / 8;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
   }
 
   .modal-main-img {
@@ -1612,6 +1617,8 @@ button {
     flex-wrap: nowrap;
     gap: 6px;
     margin-top: 8px;
+    margin-right: 16px;
+    margin-left: 16px;
     overflow-x: auto;
   }
 
@@ -1625,6 +1632,7 @@ button {
   .modal-details {
     flex: 0 0 auto;
     gap: 8px;
+    padding: 0 16px 20px;
   }
 
   .modal-duplicate-specs,
