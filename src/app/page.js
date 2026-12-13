@@ -38,12 +38,12 @@ export default async function HomePage() {
   const whatsappUrl = buildGeneralWhatsAppUrl(undefined, config);
 
   return (
-    <>
+    <div className="home-artisan">
       <Hero />
 
       <FeaturedMuebles muebles={mueblesDestacados} />
 
-      <section className="section maderas-section">
+      <section className="section maderas-section home-maderas-section">
         <div className="container">
           <div className="section-header-row">
             <div className="section-header" style={{ marginBottom: 0 }}>
@@ -62,7 +62,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="maderas-grid">
+          <div className="maderas-grid home-maderas-rail">
             {MADERAS_RESUMEN.map((item) => (
               <article key={item.nombre} className="madera-card">
                 <div
@@ -80,7 +80,30 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section">
+      <div className="home-artisan-seal" aria-hidden="true">
+        <div className="container home-artisan-seal-inner">
+          <span className="home-artisan-seal-rule" />
+          <span className="home-artisan-seal-badge">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polygon points="12 2 22 12 12 22 2 12 12 2" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Taller Artesanal · Ensamble Macizo</span>
+          </span>
+          <span className="home-artisan-seal-rule" />
+        </div>
+      </div>
+
+      <section className="section home-closing-section">
         <div className="container">
           <div className="cta-banner">
             <div className="cta-banner-content">
@@ -109,6 +132,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

@@ -16,7 +16,7 @@ export default function FeaturedMuebles({ muebles: fallbackMuebles }) {
   const [modalState, setModalState] = useState(null);
 
   return (
-    <section className="section">
+    <section className="section home-featured-section">
       <div className="container">
         <div className="section-header-row">
           <div className="section-header" style={{ marginBottom: 0 }}>
@@ -38,7 +38,7 @@ export default function FeaturedMuebles({ muebles: fallbackMuebles }) {
           </Link>
         </div>
 
-        <div className="muebles-grid">
+        <div className="muebles-grid home-featured-rail">
           {muebles.map((mueble) => (
             <MuebleCard
               key={mueble.id}

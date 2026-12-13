@@ -84,6 +84,11 @@ export default function Hero() {
     <section className="hero">
       <div className="container hero-grid">
         <div className="hero-copy">
+          <div className="hero-mobile-kicker">
+            <span className="hero-mobile-kicker-line" aria-hidden="true" />
+            <span>{config.navbarSubtitle || 'Tingo María · Madera Maciza'}</span>
+          </div>
+
           <h1 className="hero-title">
             Muebles de madera maciza hechos a medida en cedro, tornillo y muena
           </h1>
