@@ -266,8 +266,6 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
               {mueble.nombre}
             </h3>
 
-            <p className="modal-desc">{mueble.descripcion_corta}</p>
-
             <ul className="modal-spec-list">
               <li className="modal-spec-item">
                 <span className="modal-spec-key">Categoría</span>
@@ -281,10 +279,14 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
                 <span className="modal-spec-key">Color / Tono</span>
                 <span className="modal-spec-val">{mueble.color}</span>
               </li>
-              <li className="modal-spec-item">
-                <span className="modal-spec-key">Medidas y diseño</span>
-                <span className="modal-spec-val">100% a medida</span>
-              </li>
+              {(mueble.descripcion_corta || '').trim() && (
+                <li className="modal-spec-item modal-description-item">
+                  <span className="modal-spec-key">Descripción</span>
+                  <span className="modal-spec-val">
+                    {mueble.descripcion_corta.trim()}
+                  </span>
+                </li>
+              )}
             </ul>
 
             <div className="modal-cta-stack">
