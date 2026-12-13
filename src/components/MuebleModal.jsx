@@ -257,7 +257,7 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
           </div>
 
           <div className="modal-details">
-            <div className="mueble-specs">
+            <div className="mueble-specs modal-duplicate-specs">
               <span className="wood-tag">Madera: {mueble.madera}</span>
               <span className="color-tag">Color: {mueble.color}</span>
             </div>
@@ -298,7 +298,7 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
               </a>
               <button
                 type="button"
-                className="btn btn-soft"
+                className="btn btn-soft modal-back-btn hidden sm:inline-flex"
                 onClick={onClose}
               >
                 Volver al catálogo

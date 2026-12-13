@@ -91,8 +91,8 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
     }
   };
 
-  const handleMobileDetailClick = (event) => {
-    if (!isMobile || event.target.closest('button')) return;
+  const handleMobileCardClick = (event) => {
+    if (!isMobile || event.target.closest('button, a')) return;
     onVerDetalle(mueble, safeIndex);
   };
 
@@ -134,6 +134,7 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
   return (
     <article
       className="mueble-card"
+      onClick={handleMobileCardClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -149,7 +150,6 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
             : `Foto de ${mueble.nombre}`
         }
         onKeyDown={handleGalleryKeyDown}
-        onClick={handleMobileDetailClick}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -251,19 +251,19 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
 
         <h3
           className="mueble-title mueble-title-trigger"
-          onClick={handleMobileDetailClick}
           onKeyDown={handleMobileTitleKeyDown}
           role={isMobile ? 'button' : undefined}
           tabIndex={isMobile ? 0 : undefined}
         >
           {mueble.nombre}
         </h3>
+        <span className="mueble-mobile-hint">Ver detalles ›</span>
         <p className="mueble-desc">{mueble.descripcion_corta}</p>
 
         <div className="mueble-actions">
           <button
             type="button"
-            className="btn btn-outline"
+            className="btn btn-outline mueble-details-btn hidden sm:inline-flex"
             onClick={() => onVerDetalle(mueble, safeIndex)}
           >
             <span className="mueble-action-label-full">Ver detalle</span>
