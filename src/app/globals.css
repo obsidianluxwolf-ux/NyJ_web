@@ -1094,6 +1094,10 @@ button {
   margin-top: 6px;
 }
 
+.mueble-action-label-short {
+  display: none;
+}
+
 @media (min-width: 400px) {
   .mueble-actions {
     grid-template-columns: auto 1fr;
@@ -1184,14 +1188,17 @@ button {
   .mueble-card {
     flex-direction: row;
     align-items: stretch;
+    height: auto;
+    min-height: 0;
   }
 
   .mueble-media {
-    flex: 0 0 128px;
-    width: 128px;
-    align-self: stretch;
+    flex: 0 0 112px;
+    width: 112px;
+    height: 112px;
+    align-self: flex-start;
     aspect-ratio: auto;
-    min-height: 148px;
+    min-height: 0;
     cursor: pointer;
   }
 
@@ -1216,9 +1223,10 @@ button {
 
   .mueble-body {
     min-width: 0;
-    padding: 12px;
-    gap: 6px;
-    justify-content: space-between;
+    height: auto;
+    padding: 10px;
+    gap: 4px;
+    justify-content: flex-start;
   }
 
   .mueble-title-trigger {
@@ -1232,21 +1240,34 @@ button {
   }
 
   .mueble-desc {
+    flex: 0 1 auto;
     -webkit-line-clamp: 1;
   }
 
   .mueble-actions {
     display: flex;
+    width: 100%;
+    min-width: 0;
     gap: 8px;
     margin-top: 8px;
   }
 
   .mueble-actions .btn {
     flex: 1;
-    min-height: 36px;
+    min-width: 0;
+    min-height: 0;
     padding: 6px 10px;
     font-size: 0.75rem;
     line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .mueble-action-label-full {
+    display: none;
+  }
+
+  .mueble-action-label-short {
+    display: inline;
   }
 
   .carousel-nav-btn {

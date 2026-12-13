@@ -266,7 +266,8 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
             className="btn btn-outline"
             onClick={() => onVerDetalle(mueble, safeIndex)}
           >
-            Ver detalle
+            <span className="mueble-action-label-full">Ver detalle</span>
+            <span className="mueble-action-label-short">Detalles</span>
           </button>
 
           <a
@@ -275,7 +276,8 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
             rel="noopener noreferrer"
             className="btn btn-whatsapp"
           >
-            Cotizar este mueble
+            <span className="mueble-action-label-full">Cotizar este mueble</span>
+            <span className="mueble-action-label-short">Cotizar</span>
           </a>
         </div>
       </div>
