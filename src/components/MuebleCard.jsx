@@ -140,8 +140,6 @@ export default function MuebleCard({ mueble, onVerDetalle, imageLoading = 'lazy'
     {
       id: mueble.id,
       nombre: mueble.nombre,
-      madera: mueble.madera,
-      color: mueble.color,
     },
     config,
     siteOrigin

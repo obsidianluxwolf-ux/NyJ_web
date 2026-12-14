@@ -138,8 +138,6 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
     {
       id: mueble.id,
       nombre: mueble.nombre,
-      madera: mueble.madera,
-      color: mueble.color,
     },
     config,
     clientOrigin

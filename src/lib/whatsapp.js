@@ -92,7 +92,7 @@ export function buildGeneralWhatsAppUrl(message, config) {
 }
 
 export function buildMuebleWhatsAppUrl(
-  { id, nombre, madera, color },
+  { id, nombre },
   config,
   siteOrigin
 ) {
@@ -101,8 +101,7 @@ export function buildMuebleWhatsAppUrl(
   const detailUrl = id
     ? `${baseUrl}/mueble/${encodeURIComponent(String(id))}`
     : '';
-  const detailLine = detailUrl ? `\n• Ver ficha y fotos: ${detailUrl}` : '';
-  const message = `Hola ${resolved.businessName}, deseo cotizar este trabajo a medida:\n• Modelo: ${nombre}\n• Madera: ${madera}\n• Color: ${color}\n¿Podrían brindarme asesoría y presupuesto?${detailLine}`;
+  const message = `Hola ${resolved.businessName}, quisiera cotizar el modelo ${nombre}:\n\n${detailUrl}`;
   return `https://wa.me/${resolved.whatsappNumber}?text=${encodeURIComponent(
     message
   )}`;
