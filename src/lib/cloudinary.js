@@ -29,6 +29,14 @@ export function getOpenGraphImageUrl(url) {
     pathSegments.shift();
   }
 
+  const assetIndex = pathSegments.length - 1;
+  if (assetIndex >= 0) {
+    pathSegments[assetIndex] = pathSegments[assetIndex].replace(
+      /\.(?:jpe?g|png|webp|avif)$/i,
+      '.jpg'
+    );
+  }
+
   imageUrl.pathname = `${uploadPrefix}c_fill,g_auto,w_1200,h_630,f_jpg,q_auto:eco/${pathSegments.join('/')}`;
   return imageUrl.toString();
 }

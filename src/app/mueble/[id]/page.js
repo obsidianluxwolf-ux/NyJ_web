@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import MuebleDetailGallery from '@/components/MuebleDetailGallery';
 import { getOpenGraphImageUrl } from '@/lib/cloudinary';
 import { getPublicMuebleById, getPublicStore } from '@/lib/serverStore';
-import { buildMuebleWhatsAppUrl } from '@/lib/whatsapp';
+import { buildMuebleWhatsAppUrl, getSiteUrl } from '@/lib/whatsapp';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,11 +32,11 @@ async function getPageData(params) {
     getPublicStore(),
   ]);
 
-  return { mueble, config: store.config };
+  return { id, mueble, config: store.config };
 }
 
 export async function generateMetadata({ params }) {
-  const [{ mueble, config }, requestOrigin] = await Promise.all([
+  const [{ id, mueble, config }, requestOrigin] = await Promise.all([
     getPageData(params),
     getRequestOrigin(),
   ]);
@@ -45,6 +45,7 @@ export async function generateMetadata({ params }) {
   const title = `${mueble.nombre} | ${config.businessName}`;
   const description = `${mueble.descripcion_corta} · Madera: ${mueble.madera} · Color: ${mueble.color}`;
   const ogImage = getOpenGraphImageUrl(mueble.fotos?.[0]);
+  const canonicalUrl = `${getSiteUrl(requestOrigin)}/mueble/${encodeURIComponent(String(id))}`;
 
   return {
     title,
@@ -53,8 +54,16 @@ export async function generateMetadata({ params }) {
       title,
       description,
       type: 'website',
+      url: canonicalUrl,
       images: ogImage
-        ? [{ url: ogImage, width: 1200, height: 630, alt: mueble.nombre }]
+        ? [{
+            url: ogImage,
+            secureUrl: ogImage,
+            width: 1200,
+            height: 630,
+            type: 'image/jpeg',
+            alt: mueble.nombre,
+          }]
         : [],
     },
     twitter: {
