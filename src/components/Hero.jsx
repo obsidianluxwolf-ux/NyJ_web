@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/context/StoreContext';
 import { buildGeneralWhatsAppUrl } from '@/lib/whatsapp';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 
 const AUTOPLAY_MS = 2800;
 const MAX_SHOWCASE_ITEMS = 5;
@@ -212,7 +213,7 @@ export default function Hero() {
               return (
                 <img
                   key={item.id}
-                  src={item.fotos[0]}
+                  src={getOptimizedImageUrl(item.fotos[0], { width: 1000 })}
                   alt={`${item.nombre} en ${item.madera}`}
                   className={`hero-showcase-slide ${isActive ? 'is-active' : ''}`}
                   loading={isActive ? 'eager' : 'lazy'}

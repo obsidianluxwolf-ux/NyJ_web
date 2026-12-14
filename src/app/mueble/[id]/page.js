@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import MuebleDetailGallery from '@/components/MuebleDetailGallery';
 import { getPublicMuebleById, getPublicStore } from '@/lib/serverStore';
 import { buildMuebleWhatsAppUrl, getSiteUrl } from '@/lib/whatsapp';
 
@@ -108,16 +109,7 @@ export default async function MueblePage({ params }) {
 
       <section className="section">
         <div className="container mueble-detail-layout">
-          <div className="mueble-detail-gallery">
-            {fotos.map((foto, index) => (
-              <img
-                key={`${foto}-${index}`}
-                src={foto}
-                alt={`${mueble.nombre} — foto ${index + 1}`}
-                className={index === 0 ? 'mueble-detail-image mueble-detail-image-main' : 'mueble-detail-image'}
-              />
-            ))}
-          </div>
+          <MuebleDetailGallery fotos={fotos} nombre={mueble.nombre} />
 
           <article className="mueble-detail-card">
             <span className="section-eyebrow">Trabajo NyJ</span>

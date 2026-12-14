@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore } from '@/context/StoreContext';
 import { buildMuebleWhatsAppUrl } from '@/lib/whatsapp';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 
 function isTypingElement(target) {
   if (!target) return false;
@@ -15,18 +16,21 @@ function isTypingElement(target) {
   );
 }
 
-export default function MuebleCard({ mueble, onVerDetalle }) {
+export default function MuebleCard({ mueble, onVerDetalle, imageLoading = 'lazy' }) {
   const { config } = useStore();
   const fotos = Array.isArray(mueble.fotos) ? mueble.fotos.slice(0, 3) : [];
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [siteOrigin, setSiteOrigin] = useState('');
+  const [loadedPhotoUrl, setLoadedPhotoUrl] = useState('');
   const touchStartXRef = useRef(null);
   const mediaRef = useRef(null);
 
   const safeIndex = activeIndex < fotos.length ? activeIndex : 0;
   const fotoUrl = fotos[safeIndex] || '';
+  const optimizedFotoUrl = getOptimizedImageUrl(fotoUrl, { width: 600 });
+  const isCurrentImageLoaded = fotoUrl !== '' && loadedPhotoUrl === fotoUrl;
   const hasMultiplePhotos = fotos.length > 1;
 
   useEffect(() => {
@@ -151,7 +155,7 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
     >
       <div
         ref={mediaRef}
-        className="mueble-media"
+        className={`mueble-media ${fotoUrl && !isCurrentImageLoaded ? 'is-image-loading' : ''}`}
         tabIndex={0}
         role="region"
         aria-roledescription="carrusel"
@@ -167,11 +171,14 @@ export default function MuebleCard({ mueble, onVerDetalle }) {
         onTouchEnd={handleTouchEnd}
       >
         <img
-          src={fotoUrl}
+          src={optimizedFotoUrl}
           alt={`${mueble.nombre} en madera ${mueble.madera} color ${mueble.color} — Foto ${safeIndex + 1} de ${fotos.length}`}
-          className="mueble-img"
-          loading="lazy"
+          className={`mueble-img ${isCurrentImageLoaded ? 'is-loaded' : ''}`}
+          loading={imageLoading}
+          fetchPriority={imageLoading === 'eager' ? 'high' : 'auto'}
           decoding="async"
+          onLoad={() => setLoadedPhotoUrl(fotoUrl)}
+          onError={() => setLoadedPhotoUrl(fotoUrl)}
         />
 
         <span className="mueble-cat-badge hidden sm:inline-flex">{mueble.categoria}</span>

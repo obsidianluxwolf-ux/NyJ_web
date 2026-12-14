@@ -258,10 +258,11 @@ export default function CatalogoClient({
 
         {resultados.length > 0 ? (
           <div className="muebles-grid">
-            {resultados.map((mueble) => (
+            {resultados.map((mueble, index) => (
               <MuebleCard
                 key={mueble.id}
                 mueble={mueble}
+                imageLoading={index < 4 ? 'eager' : 'lazy'}
                 onVerDetalle={(selectedMueble, photoIndex) =>
                   setModalState({ mueble: selectedMueble, photoIndex })
                 }

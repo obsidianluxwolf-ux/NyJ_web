@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/context/StoreContext';
 import { buildMuebleWhatsAppUrl } from '@/lib/whatsapp';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -98,7 +99,7 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
   if (!mueble || fotos.length === 0) return null;
 
   const safeIndex = activeIndex < fotos.length ? activeIndex : 0;
-  const fotoUrl = fotos[safeIndex];
+  const fotoUrl = getOptimizedImageUrl(fotos[safeIndex], { width: 1200 });
   const hasMultiplePhotos = fotos.length > 1;
 
   const handlePrev = () => {
@@ -184,6 +185,8 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
                 alt={`${mueble.nombre} en madera ${mueble.madera} — Foto ${safeIndex + 1} de ${fotos.length}`}
                 className="modal-main-img"
                 decoding="async"
+                loading={safeIndex === 0 ? 'eager' : 'lazy'}
+                fetchPriority={safeIndex === 0 ? 'high' : 'auto'}
               />
 
               {hasMultiplePhotos && (
@@ -254,7 +257,13 @@ export default function MuebleModal({ mueble, initialPhotoIndex = 0, onClose }) 
                       className={`modal-thumb-card ${isSelected ? 'is-active' : ''}`}
                       onClick={() => setActiveIndex(idx)}
                     >
-                      <img src={url} alt="" aria-hidden="true" />
+                      <img
+                        src={getOptimizedImageUrl(url, { width: 320 })}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                      />
                       <span>Foto {idx + 1}</span>
                     </button>
                   );

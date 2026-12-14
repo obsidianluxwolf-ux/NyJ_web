@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/context/StoreContext';
 import { buildGeneralWhatsAppUrl } from '@/lib/whatsapp';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 
 const COMPARATOR_ROWS = [
   {
@@ -261,7 +262,7 @@ export default function MaderasGuideClient({
                         tabIndex={isActive ? 0 : -1}
                       >
                         <img
-                          src={sampleMueble.fotos[0]}
+                          src={getOptimizedImageUrl(sampleMueble.fotos[0], { width: 600 })}
                           alt={`Muestra en ${item.nombre}: ${sampleMueble.nombre}`}
                           className="maderas-sample-img"
                           loading={idx === 0 ? 'eager' : 'lazy'}
