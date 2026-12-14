@@ -30,6 +30,7 @@ export default function MuebleCard({ mueble, onVerDetalle, imageLoading = 'lazy'
   const safeIndex = activeIndex < fotos.length ? activeIndex : 0;
   const fotoUrl = fotos[safeIndex] || '';
   const optimizedFotoUrl = getOptimizedImageUrl(fotoUrl, { width: 600 });
+  const currentImageLoading = imageLoading === 'eager' && safeIndex === 0 ? 'eager' : 'lazy';
   const isCurrentImageLoaded = fotoUrl !== '' && loadedPhotoUrl === fotoUrl;
   const hasMultiplePhotos = fotos.length > 1;
 
@@ -174,8 +175,8 @@ export default function MuebleCard({ mueble, onVerDetalle, imageLoading = 'lazy'
           src={optimizedFotoUrl}
           alt={`${mueble.nombre} en madera ${mueble.madera} color ${mueble.color} — Foto ${safeIndex + 1} de ${fotos.length}`}
           className={`mueble-img ${isCurrentImageLoaded ? 'is-loaded' : ''}`}
-          loading={imageLoading}
-          fetchPriority={imageLoading === 'eager' ? 'high' : 'auto'}
+          loading={currentImageLoading}
+          fetchPriority={currentImageLoading === 'eager' ? 'high' : 'auto'}
           decoding="async"
           onLoad={() => setLoadedPhotoUrl(fotoUrl)}
           onError={() => setLoadedPhotoUrl(fotoUrl)}

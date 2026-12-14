@@ -262,7 +262,7 @@ export default function CatalogoClient({
               <MuebleCard
                 key={mueble.id}
                 mueble={mueble}
-                imageLoading={index < 4 ? 'eager' : 'lazy'}
+                imageLoading={index < 6 ? 'eager' : 'lazy'}
                 onVerDetalle={(selectedMueble, photoIndex) =>
                   setModalState({ mueble: selectedMueble, photoIndex })
                 }
