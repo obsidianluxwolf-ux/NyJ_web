@@ -29,7 +29,7 @@ export function getOpenGraphImageUrl(url) {
     pathSegments.shift();
   }
 
-  imageUrl.pathname = `${uploadPrefix}c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/${pathSegments.join('/')}`;
+  imageUrl.pathname = `${uploadPrefix}c_fill,g_auto,w_1200,h_630,f_jpg,q_auto:eco/${pathSegments.join('/')}`;
   return imageUrl.toString();
 }
 
