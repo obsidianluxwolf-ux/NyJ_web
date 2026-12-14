@@ -2,8 +2,9 @@ import Link from 'next/link';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import MuebleDetailGallery from '@/components/MuebleDetailGallery';
+import { getOpenGraphImageUrl } from '@/lib/cloudinary';
 import { getPublicMuebleById, getPublicStore } from '@/lib/serverStore';
-import { buildMuebleWhatsAppUrl, getSiteUrl } from '@/lib/whatsapp';
+import { buildMuebleWhatsAppUrl } from '@/lib/whatsapp';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,30 +23,6 @@ async function getRequestOrigin() {
   } catch {
     return '';
   }
-}
-
-function absoluteImageUrl(photoUrl, siteOrigin) {
-  const value = String(photoUrl || '').trim();
-  if (!value) return '';
-
-  let imageUrl;
-  try {
-    imageUrl = new URL(value, `${getSiteUrl(siteOrigin)}/`);
-  } catch {
-    return value;
-  }
-
-  if (
-    imageUrl.hostname.endsWith('res.cloudinary.com') &&
-    imageUrl.pathname.includes('/image/upload/')
-  ) {
-    imageUrl.pathname = imageUrl.pathname.replace(
-      '/image/upload/',
-      '/image/upload/f_jpg,q_auto,w_1200,h_630,c_fill/'
-    );
-  }
-
-  return imageUrl.toString();
 }
 
 async function getPageData(params) {
@@ -67,7 +44,7 @@ export async function generateMetadata({ params }) {
 
   const title = `${mueble.nombre} | ${config.businessName}`;
   const description = `${mueble.descripcion_corta} · Madera: ${mueble.madera} · Color: ${mueble.color}`;
-  const imageUrl = absoluteImageUrl(mueble.fotos?.[0], requestOrigin);
+  const ogImage = getOpenGraphImageUrl(mueble.fotos?.[0]);
 
   return {
     title,
@@ -76,9 +53,15 @@ export async function generateMetadata({ params }) {
       title,
       description,
       type: 'website',
-      images: imageUrl
-        ? [{ url: imageUrl, width: 1200, height: 630, alt: mueble.nombre }]
+      images: ogImage
+        ? [{ url: ogImage, width: 1200, height: 630, alt: mueble.nombre }]
         : [],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ogImage ? [ogImage] : [],
     },
   };
 }

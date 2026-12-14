@@ -1,5 +1,38 @@
 import { v2 as cloudinary } from 'cloudinary';
 
+const CLOUDINARY_TRANSFORMATION_SEGMENT =
+  /^(?:a|ac|af|ar|b|bo|br|c|co|cs|dpr|du|e|f|fl|g|h|if|ki|l|nr|o|p|pg|q|r|s|so|sp|t|u|w|x|y|z)_[^/]+$/i;
+
+export function getOpenGraphImageUrl(url) {
+  if (typeof url !== 'string') return url;
+
+  let imageUrl;
+  try {
+    imageUrl = new URL(url);
+  } catch {
+    return url;
+  }
+
+  if (imageUrl.hostname.toLowerCase() !== 'res.cloudinary.com') return url;
+
+  const uploadPrefixMatch = imageUrl.pathname.match(
+    /^(\/[^/]+\/image\/upload\/)(.*)$/i
+  );
+  if (!uploadPrefixMatch) return url;
+
+  const [, uploadPrefix, remainder] = uploadPrefixMatch;
+  const pathSegments = remainder.split('/');
+  while (
+    pathSegments.length > 0 &&
+    CLOUDINARY_TRANSFORMATION_SEGMENT.test(pathSegments[0])
+  ) {
+    pathSegments.shift();
+  }
+
+  imageUrl.pathname = `${uploadPrefix}c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/${pathSegments.join('/')}`;
+  return imageUrl.toString();
+}
+
 export function isCloudinaryConfigured() {
   return Boolean(
     process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME &&

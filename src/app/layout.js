@@ -22,6 +22,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://ny-j-web.vercel.app'
+  ),
   title: {
     default: 'NyJ | Carpintería y Muebles de Madera a Medida',
     template: '%s | NyJ Carpintería y Muebles de Madera a Medida',
