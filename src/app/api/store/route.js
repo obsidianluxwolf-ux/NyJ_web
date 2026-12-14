@@ -3,6 +3,7 @@ import {
   getPublicStore,
   updateWorkshopConfig,
 } from '@/lib/serverStore';
+import { isAdminUser } from '@/lib/auth';
 import {
   getAuthenticatedUser,
   isSupabaseAdminConfigured,
@@ -21,6 +22,9 @@ export async function PUT(request) {
       { error: authError?.message || 'Debes iniciar sesión como administrador.' },
       { status: 401 }
     );
+  }
+  if (!isAdminUser(user)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   if (!isSupabaseAdminConfigured()) {

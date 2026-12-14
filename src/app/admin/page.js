@@ -1,6 +1,7 @@
 import AdminPanel from '@/components/AdminPanel';
+import { isAdminUser } from '@/lib/auth';
 import { getAuthenticatedUser } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export const metadata = {
 export default async function AdminPage() {
   const { user } = await getAuthenticatedUser();
   if (!user) redirect('/admin/login');
+  if (!isAdminUser(user)) notFound();
 
   return <AdminPanel userEmail={user.email || ''} />;
 }

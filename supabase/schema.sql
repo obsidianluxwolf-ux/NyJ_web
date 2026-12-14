@@ -47,29 +47,12 @@ create policy "Muebles activos son públicos"
   using (activo = true);
 
 drop policy if exists "Usuarios autenticados pueden insertar muebles" on public.muebles;
-create policy "Usuarios autenticados pueden insertar muebles"
-  on public.muebles
-  for insert
-  to authenticated
-  with check (true);
-
 drop policy if exists "Usuarios autenticados pueden editar muebles" on public.muebles;
-create policy "Usuarios autenticados pueden editar muebles"
-  on public.muebles
-  for update
-  to authenticated
-  using (true)
-  with check (true);
-
 drop policy if exists "Usuarios autenticados pueden borrar muebles" on public.muebles;
-create policy "Usuarios autenticados pueden borrar muebles"
-  on public.muebles
-  for delete
-  to authenticated
-  using (true);
 
+revoke insert, update, delete on public.muebles from public, anon, authenticated;
 grant select on public.muebles to anon, authenticated;
-grant insert, update, delete on public.muebles to authenticated;
+grant select, insert, update, delete on public.muebles to service_role;
 
 create table if not exists public.configuracion_taller (
   id integer primary key check (id = 1),
@@ -139,12 +122,7 @@ create policy "Configuración del taller es pública"
   using (id = 1);
 
 drop policy if exists "Usuarios autenticados gestionan la configuración" on public.configuracion_taller;
-create policy "Usuarios autenticados gestionan la configuración"
-  on public.configuracion_taller
-  for all
-  to authenticated
-  using (id = 1)
-  with check (id = 1);
 
+revoke insert, update, delete on public.configuracion_taller from public, anon, authenticated;
 grant select on public.configuracion_taller to anon, authenticated;
-grant insert, update, delete on public.configuracion_taller to authenticated;
+grant select, insert, update, delete on public.configuracion_taller to service_role;

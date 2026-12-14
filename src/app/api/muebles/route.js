@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { MOCK_MUEBLES } from '@/data/mockMuebles';
 import { getPublicStore } from '@/lib/serverStore';
 import { toPublicMueble, validateMuebleInput } from '@/lib/muebles';
+import { isAdminUser } from '@/lib/auth';
 import { createServiceSupabaseClient, getAuthenticatedUser, isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,7 @@ export async function GET(request) {
   if (includeInactive) {
     const { user } = await getAuthenticatedUser();
     if (!user) return unauthorized();
+    if (!isAdminUser(user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     if (!isSupabaseAdminConfigured()) return NextResponse.json({ error: 'Falta SUPABASE_SERVICE_ROLE_KEY para consultar el panel admin.' }, { status: 503 });
 
     const { data, error } = await createServiceSupabaseClient().from('muebles').select(MUEBLE_FIELDS).order('created_at', { ascending: false });
@@ -31,6 +33,7 @@ export async function GET(request) {
 export async function POST(request) {
   const { user } = await getAuthenticatedUser();
   if (!user) return unauthorized();
+  if (!isAdminUser(user)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   if (!isSupabaseAdminConfigured()) return NextResponse.json({ error: 'Falta SUPABASE_SERVICE_ROLE_KEY.' }, { status: 503 });
 
   try {

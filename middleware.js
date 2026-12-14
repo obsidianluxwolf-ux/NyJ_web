@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { isAdminUser } from '@/lib/auth';
 
 export async function middleware(request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -30,7 +31,11 @@ export async function middleware(request) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (data?.user && isLoginPage) {
+  if (data?.user && !isAdminUser(data.user) && !isLoginPage) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+
+  if (data?.user && isAdminUser(data.user) && isLoginPage) {
     return NextResponse.redirect(new URL('/admin', request.url));
   }
 
