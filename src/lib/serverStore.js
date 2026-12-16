@@ -1,5 +1,4 @@
-import fs from 'fs/promises';
-import path from 'path';
+import localStore from '../../data/store.json';
 import { MOCK_MUEBLES } from '@/data/mockMuebles';
 import { toPublicMueble } from '@/lib/muebles';
 import {
@@ -14,7 +13,6 @@ import {
   isSupabaseConfigured,
 } from '@/lib/supabase/server';
 
-const STORE_PATH = path.join(process.cwd(), 'data', 'store.json');
 const MUEBLE_FIELDS =
   'id,categoria,nombre,descripcion_corta,madera,color,activo,fotos,created_at';
 
@@ -110,20 +108,10 @@ export async function updateWorkshopConfig(config) {
   return mapSupabaseConfigRow(data);
 }
 
-let localStorePromise;
-
 async function getLocalStore() {
-  if (!localStorePromise) {
-    localStorePromise = fs
-      .readFile(STORE_PATH, 'utf8')
-      .then((content) => JSON.parse(content))
-      .catch(() => ({ muebles: MOCK_MUEBLES, config: DEFAULT_WORKSHOP_CONFIG }));
-  }
-
-  const local = await localStorePromise;
   return {
-    muebles: Array.isArray(local?.muebles) ? local.muebles : MOCK_MUEBLES,
-    config: normalizeWorkshopConfig(local?.config),
+    muebles: Array.isArray(localStore?.muebles) ? localStore.muebles : MOCK_MUEBLES,
+    config: normalizeWorkshopConfig(localStore?.config || DEFAULT_WORKSHOP_CONFIG),
   };
 }
 
